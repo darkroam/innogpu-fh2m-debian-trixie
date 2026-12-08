@@ -8457,7 +8457,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 26944,
+          "bytes": 27610,
           "coverage": "absent",
           "path": "collab/R74-2026-12-08-auditable-rounds/report.md",
           "private_class": "long",
@@ -8515,6 +8515,7 @@
         "2026-12-08",
         "2026-12-08",
         "2026-12-08T19:41",
+        "2026-12-08",
         "2026-12-08",
         "2026-12-08"
       ],
