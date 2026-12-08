@@ -130,6 +130,7 @@ bash tests/unit/run-dri-repair-tests.sh
 bash tests/unit/run-hygon-hda-audio-tests.sh
 bash tests/unit/run-collab-structure-tests.sh
 bash tests/unit/run-rounds-manifest-tests.sh
+bash tests/unit/run-audit-rounds-tests.sh
 bash tests/unit/run-check-docs-tests.sh
 bash tests/unit/run-suspend-resume-tests.sh
 bash tests/unit/run-suspend-failure-finalize-tests.sh

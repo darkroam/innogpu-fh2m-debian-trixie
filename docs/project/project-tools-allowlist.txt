@@ -247,6 +247,7 @@ docs/project/goals.md
 docs/project/licensing.md
 docs/project/maintenance-policy.md
 docs/project/multiagent-collab.md
+docs/project/round-lifecycle-rulings.tsv
 docs/project/round-lifecycle.md
 docs/project/rounds/rounds-manifest.json
 docs/project/source-license-audit.md
@@ -355,6 +356,7 @@ tests/unit/d-stage-audit-fault-tests.py
 tests/unit/fantgpu_native.py
 tests/unit/gentoo-fh2m-check.sh
 tests/unit/run-030-meta-tests.sh
+tests/unit/run-audit-rounds-tests.sh
 tests/unit/run-builder-fantgpu-gates-tests.sh
 tests/unit/run-capability-baseline-tests.sh
 tests/unit/run-check-docs-tests.sh
@@ -476,6 +478,7 @@ tools/gentoo/verify.sh
 tools/gentoo/warn-loaded.sh
 tools/internal/README.md
 tools/internal/audit-licenses.py
+tools/internal/audit-rounds.py
 tools/internal/build-release-archive.py
 tools/internal/check-fantgpu-shipped-abi.py
 tools/internal/d-stage-audit-gen.py

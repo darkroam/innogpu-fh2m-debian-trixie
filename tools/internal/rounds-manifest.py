@@ -7,7 +7,7 @@ copy ledger prose. Files under collab/ are private: the manifest stores a
 structural summary (relative path, size, type) and never a content hash.
 
 Usage: python3 tools/internal/rounds-manifest.py gen [--root DIR] [--out PATH]
-Exit status: 0 = wrote the manifest, 2 = usage or unreadable input.
+Exit status: 0 = wrote the manifest, 3 = usage or unreadable input.
 """
 
 import argparse
@@ -39,7 +39,7 @@ ROUND_RE = re.compile(r"R(\d+)-(\d{4}-\d{2}-\d{2})-(.+)")
 
 def fail(message):
     print("AUDITOR-ERROR %s" % message, file=sys.stderr)
-    return 2
+    return 3
 
 
 def sha256_file(path):

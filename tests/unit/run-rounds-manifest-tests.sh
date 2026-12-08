@@ -98,5 +98,13 @@ grep -Fq '"present": true' <<<"$out" \
     && ! grep -Fq '零件到货' <<<"$out" && ok=1
 mark "suspend_fields_redacted" "$ok"
 
+# t6: a broken input is an auditor failure, rc=3, not unknown.
+mkdir -p "$WORK/out-is-dir"
+python3 "$TOOL" gen --root "$WORK" --out "$WORK/out-is-dir" >/dev/null 2>"$WORK/fail.err"
+rc=$?
+ok=0
+[[ $rc -eq 3 ]] && grep -Fq 'AUDITOR-ERROR' "$WORK/fail.err" && ok=1
+mark "unreadable_root_rc3" "$ok"
+
 echo "tests_total=$((passed + failed)) tests_passed=$passed tests_failed=$failed"
 [[ $failed -eq 0 ]]

@@ -1,0 +1,192 @@
+#!/bin/bash
+# Fixtures for tools/internal/audit-rounds.py. Isolated trees only.
+# Each negative case must fail with the named source. No device, no repo git.
+
+set -u
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+TOOL="$ROOT/tools/internal/audit-rounds.py"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+passed=0
+failed=0
+
+mark() {
+    local name=$1 ok=$2
+    local number=$((passed + failed + 1))
+    if [[ $ok -eq 1 ]]; then
+        echo "audit_rounds_t$number=PASS # $name"
+        passed=$((passed + 1))
+    else
+        echo "audit_rounds_t$number=FAIL # $name"
+        failed=$((failed + 1))
+    fi
+}
+
+index_of() {
+    local dir=$1
+    mkdir -p "$dir/collab/R01-2026-12-08-topic"
+    printf '%s\n' '| 轮次 | 日期 | 主题 | 状态 |' '|---|---|---|---|' "$2" > "$dir/collab/INDEX.md"
+}
+
+ledger() {
+    local dir=$1
+    {
+        printf '%s\n' '| 时间 | 角色 | 动作 | 涉及文件 | 结果 | 指针 |'
+        printf '%s\n' '|---|---|---|---|---|---|'
+        printf '%s\n' "$2"
+    } > "$dir/collab/R01-2026-12-08-topic/report.md"
+    printf '%s\n' '# request' > "$dir/collab/R01-2026-12-08-topic/request.md"
+}
+
+run_check() {
+    python3 "$TOOL" check --all --root "$1" >"$1.out" 2>"$1.err"
+    echo $?
+}
+
+# 1. suspend fields complete: not-yet.
+dir="$WORK/suspend-ok"
+index_of "$dir" '| R01 | 2026-12-08 | topic | 挂起 |'
+ledger "$dir" '| 2026-12-08 +08:00 | dsh | 挂起 | x | 挂起原因=等待零件；恢复条件=零件到货；挂起起始=2026-12-08 | pointer |'
+rc="$(run_check "$dir")"
+ok=0
+[[ $rc -eq 0 ]] && grep -Fq 'ROUND-NOT-YET R01 source=suspend-fields' "$dir.out" && ok=1
+mark "suspend_complete" "$ok"
+
+# 2. suspend fields missing: unknown.
+dir="$WORK/suspend-bad"
+index_of "$dir" '| R01 | 2026-12-08 | topic | 挂起 |'
+ledger "$dir" '| 2026-12-08 +08:00 | dsh | 挂起 | x | 等零件 | pointer |'
+rc="$(run_check "$dir")"
+ok=0
+[[ $rc -eq 2 ]] && grep -Fq 'ROUND-UNKNOWN R01 source=suspend-fields' "$dir.out" && ok=1
+mark "suspend_missing" "$ok"
+
+# 3. closed ledger, INDEX fell back to 开发中: inconsistent.
+dir="$WORK/regress"
+index_of "$dir" '| R01 | 2026-12-08 | topic | 开发中 |'
+ledger "$dir" '| 2026-12-08T14:10+0800 | dsh | 闭合 | x | 终审收档 | pointer |'
+rc="$(run_check "$dir")"
+ok=0
+[[ $rc -eq 1 ]] && grep -Fq 'ROUND-INCONSISTENT R01 source=index status=开发中' "$dir.out" && ok=1
+mark "closed_index_regressed" "$ok"
+
+# 4. one dsh 闭合 row carries 收档, plus a reachable commit: consistent.
+dir="$WORK/dual"
+index_of "$dir" '| R01 | 2026-12-08 | topic | 通过 |'
+git -C "$dir" init -q
+git -C "$dir" -c user.email=t@example.com -c user.name=t add collab
+sha="$(git -C "$dir" -c user.email=t@example.com -c user.name=t commit -q -m fixture && git -C "$dir" rev-parse HEAD)"
+ledger "$dir" "| 2026-12-08T14:10+0800 | dsh | 闭合 | x | 终审收档 | $sha |"
+mkdir -p "$dir/docs/project"
+printf '%s\n' $'round_id\tarchive_commit' "R01	$sha" > "$dir/docs/project/round-records.tsv"
+rc="$(run_check "$dir")"
+ok=0
+[[ $rc -eq 0 ]] && grep -Fq 'ROUND-CONSISTENT R01 source=archive-commit' "$dir.out" && ok=1
+mark "dual_role_consistent" "$ok"
+
+# 5. closed before the evidence institution: nonconforming, not unknown.
+dir="$WORK/historical"
+index_of "$dir" '| R01 | 2026-12-08 | topic | 通过 |'
+ledger "$dir" '| 2026-12-08 +08:00 | dsh | 闭合 | x | 本轮结束 | pointer |'
+rc="$(run_check "$dir")"
+ok=0
+[[ $rc -eq 1 ]] && grep -Fq 'ROUND-NONCONFORMING R01 reason=pre-evidence-institution ruling=待裁定' "$dir.out" && ok=1
+mark "historical_nonconforming" "$ok"
+
+# 6. no collab and no records.
+dir="$WORK/empty"
+mkdir -p "$dir"
+rc="$(run_check "$dir")"
+ok=0
+[[ $rc -eq 0 ]] && grep -Fq 'rounds=0 source=collab-absent' "$dir.out" && ok=1
+mark "empty_universe" "$ok"
+
+# 7. evidence path deleted.
+dir="$WORK/deleted"
+index_of "$dir" '| R01 | 2026-12-08 | topic | 通过 |'
+git -C "$dir" init -q
+git -C "$dir" -c user.email=t@example.com -c user.name=t add collab
+sha="$(git -C "$dir" -c user.email=t@example.com -c user.name=t commit -q -m fixture && git -C "$dir" rev-parse HEAD)"
+ledger "$dir" "| 2026-12-08T14:10+0800 | dsh | 闭合 | x | 终审收档 | $sha |"
+mkdir -p "$dir/docs/project/rounds"
+printf '%s\n' $'round_id\tarchive_commit' "R01	$sha" > "$dir/docs/project/round-records.tsv"
+printf '%s\n' '{"rounds":[{"id":"R01","files":[{"path":"docs/project/rounds/gone.txt","bytes":1,"type":"txt","sha256":null,"absent":null}]}]}' \
+    > "$dir/docs/project/rounds/rounds-manifest.json"
+rc="$(run_check "$dir")"
+ok=0
+[[ $rc -eq 1 ]] && grep -Fq 'source=evidence' "$dir.out" && grep -Fq 'check=missing' "$dir.out" && ok=1
+mark "evidence_deleted" "$ok"
+
+# 8. evidence bytes changed.
+dir="$WORK/changed"
+index_of "$dir" '| R01 | 2026-12-08 | topic | 通过 |'
+mkdir -p "$dir/docs/project/rounds"
+printf '%s\n' 'real body' > "$dir/docs/project/rounds/note.txt"
+git -C "$dir" init -q
+git -C "$dir" -c user.email=t@example.com -c user.name=t add collab docs
+sha="$(git -C "$dir" -c user.email=t@example.com -c user.name=t commit -q -m fixture && git -C "$dir" rev-parse HEAD)"
+ledger "$dir" "| 2026-12-08T14:10+0800 | dsh | 闭合 | x | 终审收档 | $sha |"
+printf '%s\n' $'round_id\tarchive_commit' "R01	$sha" > "$dir/docs/project/round-records.tsv"
+printf '%s\n' '{"rounds":[{"id":"R01","files":[{"path":"docs/project/rounds/note.txt","bytes":1,"type":"txt","sha256":null,"absent":null}]}]}' \
+    > "$dir/docs/project/rounds/rounds-manifest.json"
+rc="$(run_check "$dir")"
+ok=0
+[[ $rc -eq 1 ]] && grep -Fq 'source=evidence' "$dir.out" && grep -Fq 'check=bytes' "$dir.out" && ok=1
+mark "evidence_changed" "$ok"
+
+# 9. timestamp outside the accepted forms.
+dir="$WORK/time"
+index_of "$dir" '| R01 | 2026-12-08 | topic | 通过 |'
+ledger "$dir" '| 2026-13-40 | dsh | 闭合 | x | 终审收档 | pointer |'
+rc="$(run_check "$dir")"
+ok=0
+[[ $rc -eq 2 ]] && grep -Fq 'ROUND-UNKNOWN R01 source=ledger-row' "$dir.out" && ok=1
+mark "timestamp_rejected" "$ok"
+
+# 10. INDEX says 通过, ledger is still 交付.
+dir="$WORK/swapped"
+index_of "$dir" '| R01 | 2026-12-08 | topic | 通过 |'
+ledger "$dir" '| 2026-12-08 +08:00 | codex | 交付 | x | 交付说明 | pointer |'
+rc="$(run_check "$dir")"
+ok=0
+[[ $rc -eq 1 ]] && grep -Fq 'ROUND-INCONSISTENT R01 source=ledger-terminal' "$dir.out" && ok=1
+mark "index_ledger_swapped" "$ok"
+
+# 11. recorded sha256 does not match the file.
+dir="$WORK/hash"
+index_of "$dir" '| R01 | 2026-12-08 | topic | 通过 |'
+mkdir -p "$dir/docs/project/rounds"
+printf '%s\n' 'public evidence body' > "$dir/docs/project/rounds/note.txt"
+git -C "$dir" init -q
+git -C "$dir" -c user.email=t@example.com -c user.name=t add collab docs
+sha="$(git -C "$dir" -c user.email=t@example.com -c user.name=t commit -q -m fixture && git -C "$dir" rev-parse HEAD)"
+ledger "$dir" "| 2026-12-08T14:10+0800 | dsh | 闭合 | x | 终审收档 | $sha |"
+printf '%s\n' $'round_id\tarchive_commit' "R01	$sha" > "$dir/docs/project/round-records.tsv"
+printf '%s\n' '{"rounds":[{"id":"R01","files":[{"path":"docs/project/rounds/note.txt","bytes":21,"type":"txt","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","absent":null}]}]}' \
+    > "$dir/docs/project/rounds/rounds-manifest.json"
+rc="$(run_check "$dir")"
+ok=0
+[[ $rc -eq 1 ]] && grep -Fq 'source=evidence' "$dir.out" && grep -Fq 'check=sha256' "$dir.out" && ok=1
+mark "hash_mismatch" "$ok"
+
+# 12. inconsistent beats unknown when both rounds are judged together.
+dir="$WORK/precedence"
+mkdir -p "$dir/collab/R01-2026-12-08-one" "$dir/collab/R02-2026-12-08-two"
+printf '%s\n' '| 轮次 | 日期 | 主题 | 状态 |' '|---|---|---|---|' \
+    '| R01 | 2026-12-08 | one | 挂起 |' \
+    '| R02 | 2026-12-08 | two | 开发中 |' > "$dir/collab/INDEX.md"
+{
+    printf '%s\n' '| 时间 | 角色 | 动作 | 涉及文件 | 结果 | 指针 |' '|---|---|---|---|---|---|'
+    printf '%s\n' '| 2026-12-08 +08:00 | dsh | 挂起 | x | 等零件 | pointer |'
+} > "$dir/collab/R01-2026-12-08-one/report.md"
+{
+    printf '%s\n' '| 时间 | 角色 | 动作 | 涉及文件 | 结果 | 指针 |' '|---|---|---|---|---|---|'
+    printf '%s\n' '| 2026-12-08 +08:00 | dsh | 闭合 | x | 终审收档 | pointer |'
+} > "$dir/collab/R02-2026-12-08-two/report.md"
+rc="$(run_check "$dir")"
+ok=0
+[[ $rc -eq 1 ]] && grep -Fq 'ROUND-UNKNOWN R01' "$dir.out" && grep -Fq 'ROUND-INCONSISTENT R02' "$dir.out" && ok=1
+mark "inconsistent_beats_unknown" "$ok"
+
+echo "tests_total=$((passed + failed)) tests_passed=$passed tests_failed=$failed"
+[[ $failed -eq 0 ]]

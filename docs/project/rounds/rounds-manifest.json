@@ -7677,7 +7677,7 @@
       "files": [
         {
           "absent": "deliberately-kept-out",
-          "bytes": 792,
+          "bytes": 659,
           "coverage": "absent",
           "path": "collab/R74-2026-12-08-auditable-rounds/codex-report.md",
           "private_class": "short",
@@ -7695,7 +7695,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 6519,
+          "bytes": 8146,
           "coverage": "absent",
           "path": "collab/R74-2026-12-08-auditable-rounds/report.md",
           "private_class": "long",
@@ -7723,7 +7723,8 @@
         "2026-12-08",
         "2026-12-08T14:50",
         "2026-12-08T15:00",
-        "2026-12-08"
+        "2026-12-08",
+        "2026-12-08T16:20"
       ],
       "topic": "auditable-rounds"
     }
