@@ -247,6 +247,8 @@ docs/project/goals.md
 docs/project/licensing.md
 docs/project/maintenance-policy.md
 docs/project/multiagent-collab.md
+docs/project/round-lifecycle.md
+docs/project/rounds/rounds-manifest.json
 docs/project/source-license-audit.md
 docs/project/source-license-inventory.tsv
 docs/project/status.md
@@ -395,6 +397,7 @@ tests/unit/run-r16-gate-tests.sh
 tests/unit/run-r16-restore-tests.sh
 tests/unit/run-r5-observation-tests.py
 tests/unit/run-results-parser-tests.sh
+tests/unit/run-rounds-manifest-tests.sh
 tests/unit/run-suspend-failure-finalize-tests.sh
 tests/unit/run-suspend-resume-tests.sh
 tests/unit/run-vaapi-decode-tests.sh
@@ -505,6 +508,7 @@ tools/internal/r16-f-payload-integrity.py
 tools/internal/r16-gate.py
 tools/internal/r5-observation-upload.py
 tools/internal/r5-observation.py
+tools/internal/rounds-manifest.py
 tools/internal/run-dmabuf-regression-test.sh
 tools/internal/run-vaapi-decode-test.sh
 tools/internal/trace-loader.c
