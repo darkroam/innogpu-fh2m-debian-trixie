@@ -19,6 +19,7 @@
 12. [用户验证](user/verification.md)：安装或重启后的最小验收流程。
 13. [多 Agent 协作规约](project/multiagent-collab.md)：dsh 与 codex 的协作流程、审查门禁、git 纪律与定期文档梳理（唯一权威，不复制规则）。
 14. [轮次生命周期](project/round-lifecycle.md)：完成、挂起和 unknown 的谓词。不改协作流程。
+15. [新代理入门](project/onboarding.md)：先读什么、什么算完成、审计命令、依据去哪找。
 
 按需查阅：[Debian 安装](user/debian.md)、[Gentoo 现场](user/gentoo.md)、[依赖与外部文件](project/dependencies.md)、[显示接入使用](user/display-guide.md)、
 [许可证与再分发边界](project/licensing.md)（唯一权威文档）、[驱动源码许可证审计](project/source-license-audit.md)、

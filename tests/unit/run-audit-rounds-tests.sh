@@ -315,5 +315,69 @@ ok=0
     && ok=1
 mark "sparse_clone_degraded" "$ok"
 
+# 19. report counts a verdict hit, skips a P3-only line, and does not echo the result cell.
+dir="$WORK/report"
+mkdir -p "$dir/collab/R01-2026-12-08-open" "$dir/collab/R02-2026-12-08-wait" "$dir/collab/R03-2026-12-08-old" "$dir/docs/project"
+printf '%s\n' '| 轮次 | 日期 | 主题 | 状态 |' '|---|---|---|---|' \
+    '| R01 | 2026-12-08 | open | 待审查 |' \
+    '| R02 | 2026-12-08 | wait | 挂起 |' \
+    '| R03 | 2026-12-08 | old | 通过 |' > "$dir/collab/INDEX.md"
+{
+    printf '%s\n' '| 时间 | 角色 | 动作 | 涉及文件 | 结果 | 指针 |' '|---|---|---|---|---|---|'
+    printf '%s\n' '| 2026-12-01 +08:00 | dsh | 领取 | 建轮 | 开始 SECRET-PHRASE-DO-NOT-LEAK | p |'
+    printf '%s\n' '| 2026-12-01 +08:00 | qoder | 初审 | x | 发回修正。P1 | p |'
+    printf '%s\n' '| 2026-12-01 +08:00 | qoder | 初审 | x | P3 措辞，不返工 | p |'
+    printf '%s\n' '| 2026-12-02 +08:00 | codex | 交付 | x | 交初审 | p |'
+    printf '%s\n' '| 2026-12-03 +08:00 | dsh | 终审 | 阶段收档 | 通过 | p |'
+} > "$dir/collab/R01-2026-12-08-open/report.md"
+printf '%s\n' '# request' > "$dir/collab/R01-2026-12-08-open/request.md"
+{
+    printf '%s\n' '| 时间 | 角色 | 动作 | 涉及文件 | 结果 | 指针 |' '|---|---|---|---|---|---|'
+    printf '%s\n' '| 2026-12-08 +08:00 | dsh | 挂起 | x | 挂起原因=等待零件；恢复条件=零件到货；挂起起始=2026-12-08 | p |'
+} > "$dir/collab/R02-2026-12-08-wait/report.md"
+printf '%s\n' '# request' > "$dir/collab/R02-2026-12-08-wait/request.md"
+{
+    printf '%s\n' '| 时间 | 角色 | 动作 | 涉及文件 | 结果 | 指针 |' '|---|---|---|---|---|---|'
+    printf '%s\n' '| 2026-12-08 +08:00 | dsh | 补注 | x | 轮通过 | p |'
+} > "$dir/collab/R03-2026-12-08-old/report.md"
+printf '%s\n' '# request' > "$dir/collab/R03-2026-12-08-old/request.md"
+printf '%s\n' $'round_id\treason\tstatus\tcorrection' \
+    $'R03\tpre-evidence-institution\t已裁定\tabsent=pre-evidence-institution' \
+    > "$dir/docs/project/round-lifecycle-rulings.tsv"
+python3 "$TOOL" report --root "$dir" >"$dir.out" 2>"$dir.err"
+rc=$?
+ok=0
+[[ $rc -eq 0 ]] \
+    && grep -Fq 'predicate=v2' "$dir.out" \
+    && grep -Fq 'verdict_table=v1' "$dir.out" \
+    && grep -Fq 'generator_commit=missing' "$dir.out" \
+    && grep -Fq 'denominator=suspended-excluded,suspended-listed' "$dir.out" \
+    && grep -Fq 'hashed=0' "$dir.out" \
+    && grep -Fq 'hashed=0不是内容已核' "$dir.out" \
+    && grep -Fq 'rework_hits=1' "$dir.out" \
+    && grep -Fq 'rework_substantive=1' "$dir.out" \
+    && grep -Fq 'rework_p3_skipped=1' "$dir.out" \
+    && grep -Fq 'suspended=1' "$dir.out" \
+    && grep -Fq 'evidence_missing=1' "$dir.out" \
+    && grep -Fq 'index_passed=1' "$dir.out" \
+    && grep -Fq 'closed=1' "$dir.out" \
+    && grep -Fq 'passed=0' "$dir.out" \
+    && grep -Fq 'rate_suspended_excluded=0/1' "$dir.out" \
+    && grep -Fq 'rate_suspended_listed=0/2' "$dir.out" \
+    && grep -Fq 'SPAN R01 days=2 minutes=missing resolution=day round_closed=no rework_hits=1 rework_substantive=1 reason=ok' "$dir.out" \
+    && grep -Fq 'SPAN R02 days=missing minutes=missing resolution=missing round_closed=no rework_hits=0 rework_substantive=0 reason=no-build-row' "$dir.out" \
+    && grep -Fq 'duration_bucket=negative:0,0:0,1:0,2-7:1,8-30:0,31+:0,missing:2' "$dir.out" \
+    && ! grep -Fq 'SECRET-PHRASE-DO-NOT-LEAK' "$dir.out" \
+    && ! grep -Fq '不返工' "$dir.out" \
+    && ok=1
+mark "report_metrics" "$ok"
+empty="$WORK/report-empty"
+mkdir -p "$empty"
+python3 "$TOOL" report --root "$empty" >"$empty.out" 2>"$empty.err"
+rc=$?
+ok=0
+[[ $rc -eq 0 ]] && grep -Fq 'rounds=0 source=collab-absent' "$empty.out" && grep -Fq 'predicate=v2' "$empty.out" && ok=1
+mark "report_absent" "$ok"
+
 echo "tests_total=$((passed + failed)) tests_passed=$passed tests_failed=$failed"
 [[ $failed -eq 0 ]]

@@ -7724,7 +7724,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 18952,
+          "bytes": 19802,
           "coverage": "absent",
           "path": "collab/R74-2026-12-08-auditable-rounds/report.md",
           "private_class": "long",
@@ -7742,7 +7742,7 @@
         }
       ],
       "id": "R74",
-      "ledger_terminal": "交付",
+      "ledger_terminal": "领取",
       "suspend": null,
       "timestamps": [
         "2026-12-08",
@@ -7765,6 +7765,7 @@
         "2026-12-08T17:16",
         "2026-12-08",
         "2026-12-08T17:50",
+        "2026-12-08",
         "2026-12-08"
       ],
       "topic": "auditable-rounds"

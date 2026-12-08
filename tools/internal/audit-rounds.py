@@ -7,11 +7,13 @@ order, not the numeric maximum.
 
 verify-commit rehashes claims in the manifest at a commit. A matching hash
 is not proof the bytes are true. The trust root is the committer.
+report prints metrics to stdout. It does not copy ledger prose into Git.
 """
 
 import argparse
 from datetime import date
 import hashlib
+import io
 import json
 import re
 import subprocess
@@ -86,6 +88,7 @@ def pipe_rows(text):
                 "time": row[0],
                 "role": row[1],
                 "action": row[2],
+                "files": row[3],
                 "result": row[4],
                 "pointer": row[5] if len(row) > 5 else "",
             })
@@ -579,6 +582,200 @@ def verify_commit(root, target):
     return 1 if mismatches else 0
 
 
+VERDICT_WORDS = ("发回修正", "需修改", "有条件通过", "返工", "未通过", "不通过")
+# shortcut: P1/P2/P3 are substrings, so P10 would count as P1; upgrade if a ledger uses those tokens.
+
+
+def verdict_class(result):
+    if not any(word in result for word in VERDICT_WORDS):
+        return None
+    if "P3" in result and "P1" not in result and "P2" not in result and "有条件通过" not in result:
+        return "p3"
+    if "P1" in result or "P2" in result or "有条件通过" in result:
+        return "substantive"
+    return "hit"
+
+
+def is_build_row(row):
+    return row["action"] == "建轮" or "建轮" in row["files"] or "建轮" in row["result"]
+
+
+def is_archive_row(row):
+    return row["action"] == "终审" and ("收档" in row["files"] or "收档" in row["result"])
+
+
+def parse_stamp(value):
+    # shortcut: timezone suffix is ignored; upgrade if a ledger mixes zones.
+    match = TIME_RE.fullmatch(value.strip())
+    if not match:
+        return None
+    try:
+        day = date.fromisoformat(match.group(1))
+    except ValueError:
+        return None
+    return day, match.group(2)
+
+
+def minute_span(start, end):
+    if not start[1] or not end[1]:
+        return None
+    days = (end[0] - start[0]).days
+    start_h, start_m = (int(part) for part in start[1].split(":"))
+    end_h, end_m = (int(part) for part in end[1].split(":"))
+    return days * 1440 + (end_h * 60 + end_m) - (start_h * 60 + start_m)
+
+
+def duration_bucket(days):
+    if days < 0:
+        return "negative"
+    if days <= 1:
+        return str(days)
+    if days <= 7:
+        return "2-7"
+    if days <= 30:
+        return "8-30"
+    return "31+"
+
+
+def judge_label(root, rid, index_row, directory, manifest, records, rulings):
+    saved = sys.stdout
+    sys.stdout = io.StringIO()
+    try:
+        return judge(root, rid, index_row, directory, manifest, records, rulings)
+    finally:
+        sys.stdout = saved
+
+
+def head_commit(root):
+    proc = git_cmd(root, ["rev-parse", "HEAD"], text=True)
+    if proc.returncode != 0:
+        return "missing"
+    return proc.stdout.strip() or "missing"
+
+
+def hashed_claims(root):
+    path = root / MANIFEST_REL
+    if not path.is_file():
+        return 0
+    document = json.loads(path.read_text(encoding="utf-8"))
+    return sum(
+        1 for entry in iter_files(document, None)
+        if isinstance(entry, dict) and entry.get("sha256")
+    )
+
+
+def report_rounds(root):
+    commit = head_commit(root)
+    try:
+        hashed = hashed_claims(root)
+        ids, index, dirs, records = universe(root)
+        manifest = manifest_rounds(root / MANIFEST_REL)
+        rulings = load_tsv(root / "docs/project/round-lifecycle-rulings.tsv", "round_id")
+    except (OSError, UnicodeError, json.JSONDecodeError, KeyError) as exc:
+        return fail(str(exc))
+    print("predicate=v2")
+    print("verdict_table=v1")
+    print("generator_commit=%s" % commit)
+    print("denominator=suspended-excluded,suspended-listed")
+    print("denominator_note=both listed; no default; suspended is not folded into passed")
+    print("hashed=%d" % hashed)
+    if hashed == 0:
+        print("hashed_note=阶段4空转：公开清单没有可对的内容哈希，hashed=0不是内容已核")
+    if ids is None:
+        print("rounds=0 source=collab-absent")
+        return 0
+    wanted = sorted(ids, key=lambda item: int(item[1:]))
+    labels = []
+    spans = []
+    rework_hits = 0
+    rework_substantive = 0
+    rework_p3 = 0
+    suspended = 0
+    closed = 0
+    index_passed = 0
+    try:
+        for rid in wanted:
+            index_row = index.get(rid)
+            status = index_row["status"] if index_row else None
+            directory = dirs.get(rid)
+            label = judge_label(
+                root, rid, index_row, directory, manifest, records, rulings,
+            )
+            labels.append(label)
+            report = directory / "report.md" if directory else None
+            rows = pipe_rows(report.read_text(encoding="utf-8")) if report and report.is_file() else []
+            classes = [verdict_class(row["result"]) for row in rows]
+            hits = sum(item in {"hit", "substantive"} for item in classes)
+            substantive = sum(item == "substantive" for item in classes)
+            rework_hits += hits
+            rework_substantive += substantive
+            rework_p3 += sum(item == "p3" for item in classes)
+            if status == "挂起":
+                suspended += 1
+            if status == "通过":
+                index_passed += 1
+                if is_passed(rows, status):
+                    closed += 1
+            builds = [row for row in rows if is_build_row(row)]
+            archives = [row for row in rows if is_archive_row(row)]
+            start = parse_stamp(builds[0]["time"]) if builds else None
+            end = parse_stamp(archives[-1]["time"]) if archives else None
+            if not builds:
+                reason = "no-build-row"
+            elif not archives:
+                reason = "no-archive-row"
+            elif start is None:
+                reason = "bad-start"
+            elif end is None:
+                reason = "bad-end"
+            else:
+                reason = "ok"
+            days = "missing"
+            minutes = "missing"
+            resolution = "missing"
+            if reason == "ok":
+                days = (end[0] - start[0]).days
+                clock = minute_span(start, end)
+                minutes = "missing" if clock is None else clock
+                resolution = "minute" if clock is not None else "day"
+            spans.append((rid, days, minutes, resolution, "yes" if is_passed(rows, status) else "no", hits, substantive, reason))
+    except (OSError, UnicodeError, RuntimeError) as exc:
+        return fail(str(exc))
+    passed = labels.count("consistent")
+    listed = closed + suspended
+    print("rounds=%d" % len(wanted))
+    print("rework_hits=%d" % rework_hits)
+    print("rework_substantive=%d" % rework_substantive)
+    print("rework_p3_skipped=%d" % rework_p3)
+    print("suspended=%d" % suspended)
+    print("evidence_missing=%d" % labels.count("exempt"))
+    print("closed=%d" % closed)
+    print("index_passed=%d" % index_passed)
+    print("passed=%d" % passed)
+    print("passed_note=consistent only; exempt and suspended are not folded into passed")
+    print("judge_consistent=%d judge_exempt=%d judge_not_yet=%d judge_unknown=%d judge_inconsistent=%d judge_nonconforming=%d" % (
+        passed, labels.count("exempt"), labels.count("not-yet"), labels.count("unknown"),
+        labels.count("inconsistent"), labels.count("nonconforming"),
+    ))
+    print("rate_numerator=consistent")
+    print("rate_suspended_excluded=%d/%d" % (passed, closed))
+    print("rate_suspended_listed=%d/%d" % (passed, listed))
+    buckets = {"negative": 0, "0": 0, "1": 0, "2-7": 0, "8-30": 0, "31+": 0, "missing": 0}
+    for rid, days, minutes, resolution, closed_flag, hits, substantive, reason in spans:
+        print("SPAN %s days=%s minutes=%s resolution=%s round_closed=%s rework_hits=%s rework_substantive=%s reason=%s" % (
+            rid, days, minutes, resolution, closed_flag, hits, substantive, reason,
+        ))
+        if reason != "ok":
+            buckets["missing"] += 1
+        else:
+            buckets[duration_bucket(days)] += 1
+    print("duration_bucket=negative:%d,0:%d,1:%d,2-7:%d,8-30:%d,31+:%d,missing:%d" % (
+        buckets["negative"], buckets["0"], buckets["1"], buckets["2-7"],
+        buckets["8-30"], buckets["31+"], buckets["missing"],
+    ))
+    return 0
+
+
 def process_rc(results):
     if any(item == "inconsistent" or item == "nonconforming" for item in results):
         return 1
@@ -589,12 +786,16 @@ def process_rc(results):
 
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("check", "verify-commit"))
+    parser.add_argument("command", choices=("check", "verify-commit", "report"))
     parser.add_argument("target", nargs="?")
     parser.add_argument("--all", action="store_true")
     parser.add_argument("--root", default=".")
     args = parser.parse_args(argv)
     root = Path(args.root).resolve()
+    if args.command == "report":
+        if args.all or args.target:
+            return fail("report takes no round id")
+        return report_rounds(root)
     if args.command == "verify-commit":
         if args.all or not args.target:
             return fail("verify-commit needs a commit or round id")

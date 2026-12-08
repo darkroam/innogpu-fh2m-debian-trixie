@@ -201,3 +201,17 @@ INDEX 必须是 `通过`，并且没有归档记录。输出 `ROUND-EXEMPT`，rc
 
 证据缺失轮数单列：已裁定 `absent=pre-evidence-institution` 的轮。不并进通过数。
 本阶段不定默认口径。
+
+度量命令是 `python3 tools/internal/audit-rounds.py report`。只打到标准输出，不把台账正文写进 Git。
+
+头部三行是 `predicate=v2`、`verdict_table=v1`、`generator_commit=` 加运行时 `HEAD`。Git 读不到就写 `missing`，不编造。
+
+返工看结果格。裁决词表 v1 命中一行算一次。结果格含 `P3`，且不含 `P1`、`P2`、`有条件通过`，这行不计。含 `P1`、`P2` 或 `有条件通过` 的另计为实质返工。
+
+闭合跨度从第一条含「建轮」的台账行，到最后一条动作是「终审」且同行含「收档」的行。缺任一行，或时间不可解析，记缺失。不拿目录日期填。这不是轮级闭合谓词。阶段级终审收档不把轮标成通过。
+
+挂起数是 INDEX 里的 `挂起`。证据缺失轮数等于全量 `check` 的 `evidence_missing`。
+
+两套分母都打印。`suspended-excluded` 的分母是已闭合轮：INDEX 为 `通过` 且轮通过谓词成立。INDEX 通过数另打 `index_passed`。两者不同就并列，不把差额藏进通过数。`suspended-listed` 再加挂起轮。完成率分子只算 `consistent`。豁免和挂起都不并进通过数。未闭合且未挂起的轮两边都不进。
+
+`hashed=0` 表示公开清单没有可对的内容哈希。这是阶段 4 的空转，不是内容已核。

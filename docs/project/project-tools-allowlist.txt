@@ -247,6 +247,7 @@ docs/project/goals.md
 docs/project/licensing.md
 docs/project/maintenance-policy.md
 docs/project/multiagent-collab.md
+docs/project/onboarding.md
 docs/project/round-lifecycle-rulings.tsv
 docs/project/round-lifecycle.md
 docs/project/rounds/rounds-manifest.json
