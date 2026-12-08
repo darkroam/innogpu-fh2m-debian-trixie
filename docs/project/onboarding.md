@@ -37,4 +37,6 @@ python3 tools/internal/audit-rounds.py report
 - 清单：[rounds/rounds-manifest.json](rounds/rounds-manifest.json)
 - 命令输出里的 `source=`、`line=`、`check=`
 
+`line=` 指向的文件按 `source=` 对应：`index` → `collab/INDEX.md`（INDEX 行号）；`ledger-row`/`ledger-terminal`/`suspend-fields` → 该轮的 `collab/R##-…/report.md` 台账（台账行号）；`evidence` → 该轮 evidence 索引行。同一轮不同分支的 `line` 指向不同文件。拿不准时在仓库内 `grep` 该行号附近的原文，不要猜。
+
 判一轮时先跑 `check R##`。`ROUND-EXEMPT` 不是通过。`ROUND-NOT-YET` 仍是未闭合。不要用记忆里的旧结论。
