@@ -177,6 +177,19 @@ INDEX 必须是 `通过`，并且没有归档记录。输出 `ROUND-EXEMPT`，rc
 
 别的解释无效。无效解释不把该项变成已齐，该有源仍按 `unknown` 或 `inconsistent` 处理。
 
+
+## 证据链与信任根
+
+`python3 tools/internal/audit-rounds.py verify-commit <commit|R##>` 只读该提交里的 `docs/project/rounds/rounds-manifest.json`。不读工作区里后来改过的那份。`R##` 有归档提交就用那一笔，否则用 `HEAD`，并且只核对该轮的文件。
+
+本机有 `collab/`：对清单里每一条声称的 sha256，用该提交中的文件重算。对不上则 rc=1，写出路径、声称哈希、实测哈希。`collab/` 路径不得携带内容哈希；写了就按结构失败，不把私有正文哈希送进公开清单。
+
+没有 `collab/`（普通克隆、sparse checkout、CI）：不重哈希。只核对清单结构自洽，并原样写出「证据本体不在本地、内容不可核对」。结构通过也不是内容通过。输出含 `content_verified=no`。
+
+哈希一致只说明该提交里的字节和清单声称一致。它不说明内容为真。信任根是提交者。
+
+`collab/` 不进 Git，也不能进 CI。CI 只跑上面的结构校验。本地 `check` 在有 `collab/` 时用同一套哈希不符输出，拦住工作区清单撒谎。提交前跑 `verify-commit HEAD`。
+
 ## 阶段 5 留位
 
 挂起轮的完成率分母有两套，以后的报告两套都要能算，头部写明这一次用的是哪一套：

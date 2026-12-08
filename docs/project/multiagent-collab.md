@@ -118,12 +118,14 @@
 - [ ] `python3 tools/internal/audit-licenses.py` → `license_audit_overall=PASS` 且
   `license_release_gate=BLOCKED` 保持（发布决策 1C）。
 - [ ] `bash tools/check-docs.sh` → `RESULT: PASS_DOCS`。
+- [ ] 第五门禁：`python3 tools/internal/audit-rounds.py verify-commit HEAD`。有 `collab/` 时重哈希；无 `collab/` 时只校验清单结构，输出必须含「证据本体不在本地、内容不可核对」，不得当成内容已核。
 - [ ] `git diff --cached --check` 干净；隐私扫描无真实用户名/hostname/凭据/token/私钥/本机
   绝对路径泄漏；涉及 shell 时 `bash -n` 与 ShellCheck（error+warning）清零。
 - [ ] 新增 tracked 文件已同步 allowlist（`--write-allowlists`）与文档登记；无未登记脚本/工具。
 
 ## 七、git 纪律（本仓库与参考项目不同）
 
+- 第五门禁在提交前执行：`python3 tools/internal/audit-rounds.py verify-commit HEAD`。CI 没有 `collab/`，只校验清单结构，不得把绿色结果读成内容已核。禁止 `git add -A`，禁止把 `collab/` 送进提交。
 - 本仓库默认**停在提交前**：dsh 与 codex 的产出均**不得自行 commit**。
 - commit / push 以作者提交决定为前提（§九 提交决定）；dsh 作为最终评审，发现
   问题可要求作者修改后再提交；dsh 执行 git 操作前做机械门禁复核并记录；用户

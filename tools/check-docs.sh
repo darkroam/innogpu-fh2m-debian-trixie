@@ -71,6 +71,13 @@ if ! python3 tools/internal/validate-collab.py; then
     fail "collab/ round structure or INDEX registration is invalid"
 fi
 
+# Fifth gate. collab/ present: rehash claims at HEAD. collab/ absent (CI):
+# manifest structure only. The tool must say the evidence body is not local.
+# A zero exit is not content verification. Trust root is the committer.
+if ! python3 tools/internal/audit-rounds.py verify-commit HEAD; then
+    fail "round manifest at HEAD failed the evidence-chain gate"
+fi
+
 for removed_copy in \
     tools/xdisplay.sh \
     tools/displayselect \

@@ -232,5 +232,88 @@ ok=0
 [[ $rc -eq 0 ]] && grep -Fq 'ROUND-EXEMPT R01 reason=pre-evidence-institution ruling=已裁定' "$dir.out" && grep -Fq 'evidence_missing=1' "$dir.out" && ok=1
 mark "ruled_absent_exempt" "$ok"
 
+
+# 17. a commit claims a hash the blob does not have: rc=1 and the path.
+dir="$WORK/claim"
+mkdir -p "$dir/collab" "$dir/docs/project/rounds"
+printf '%s\n' 'real-bytes' > "$dir/docs/project/rounds/note.txt"
+real="$(python3 -c 'import hashlib,pathlib,sys; print(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())' "$dir/docs/project/rounds/note.txt")"
+claimed="$(python3 -c 'print("ab"*32)')"
+python3 - "$dir/docs/project/rounds/rounds-manifest.json" "$claimed" << 'PY'
+import json, sys
+path, claimed = sys.argv[1], sys.argv[2]
+json.dump({
+    "schema": "rounds-manifest/1",
+    "source": "collab",
+    "evidence": [],
+    "rounds": [{
+        "id": "R01",
+        "files": [{
+            "path": "docs/project/rounds/note.txt",
+            "bytes": 10,
+            "type": "txt",
+            "coverage": "sha256",
+            "absent": None,
+            "sha256": claimed,
+        }],
+    }],
+}, open(path, "w", encoding="utf-8"), indent=2)
+open(path, "a", encoding="utf-8").write("\n")
+PY
+git -C "$dir" init -q
+git -C "$dir" -c user.email=t@example.com -c user.name=t add docs
+git -C "$dir" -c user.email=t@example.com -c user.name=t commit -q -m fixture
+python3 "$TOOL" verify-commit HEAD --root "$dir" >"$dir.out" 2>"$dir.err"
+rc=$?
+ok=0
+[[ $rc -eq 1 ]] && grep -Fq "HASH-MISMATCH path=docs/project/rounds/note.txt claimed=$claimed measured=$real" "$dir.out" && ok=1
+mark "claimed_hash_mismatch" "$ok"
+python3 "$TOOL" verify-commit R01 --root "$dir" >"$dir.r01" 2>"$dir.err"
+rc=$?
+ok=0
+[[ $rc -eq 1 ]] && grep -Fq "HASH-MISMATCH path=docs/project/rounds/note.txt" "$dir.r01" && ok=1
+mark "round_id_hash_mismatch" "$ok"
+
+# 18. sparse clone has no collab: structure only, and the limit is stated.
+src="$WORK/sparse-src"
+mkdir -p "$src/docs/project/rounds"
+printf '%s\n' 'public' > "$src/docs/project/rounds/note.txt"
+python3 - "$src/docs/project/rounds/note.txt" "$src/docs/project/rounds/rounds-manifest.json" << 'PY'
+import hashlib, json, pathlib, sys
+note, dest = sys.argv[1], sys.argv[2]
+raw = pathlib.Path(note).read_bytes()
+json.dump({
+    "schema": "rounds-manifest/1",
+    "source": "collab-absent",
+    "evidence": [{
+        "path": "docs/project/rounds/note.txt",
+        "bytes": len(raw),
+        "type": "txt",
+        "coverage": "sha256",
+        "absent": None,
+        "sha256": hashlib.sha256(raw).hexdigest(),
+    }],
+    "rounds": [],
+}, open(dest, "w", encoding="utf-8"), indent=2)
+open(dest, "a", encoding="utf-8").write("\n")
+PY
+git -C "$src" init -q
+git -C "$src" -c user.email=t@example.com -c user.name=t add docs
+git -C "$src" -c user.email=t@example.com -c user.name=t commit -q -m fixture
+git clone --sparse "$src" "$WORK/sparse" >/dev/null
+[[ ! -e "$WORK/sparse/collab" ]]
+python3 "$TOOL" verify-commit HEAD --root "$WORK/sparse" >"$WORK/sparse.out" 2>"$WORK/sparse.err"
+rc=$?
+ok=0
+[[ $rc -eq 0 ]] \
+    && grep -Fq 'verify-commit mode=degraded' "$WORK/sparse.out" \
+    && grep -Fq '证据本体不在本地、内容不可核对' "$WORK/sparse.out" \
+    && grep -Fq 'content_verified=no' "$WORK/sparse.out" \
+    && grep -Fq 'manifest_structure=PASS' "$WORK/sparse.out" \
+    && ! grep -Fq 'mode=local' "$WORK/sparse.out" \
+    && ! grep -Fq 'HASH-MISMATCH' "$WORK/sparse.out" \
+    && ok=1
+mark "sparse_clone_degraded" "$ok"
+
 echo "tests_total=$((passed + failed)) tests_passed=$passed tests_failed=$failed"
 [[ $failed -eq 0 ]]

@@ -4,6 +4,9 @@
 One line per round. Exit 0 is consistent or not-yet, 1 is inconsistent or
 nonconforming, 2 is unknown, 3 is a broken tool. Several rounds use that
 order, not the numeric maximum.
+
+verify-commit rehashes claims in the manifest at a commit. A matching hash
+is not proof the bytes are true. The trust root is the committer.
 """
 
 import argparse
@@ -383,6 +386,199 @@ def universe(root):
     return ids, index, dirs, records
 
 
+MANIFEST_REL = "docs/project/rounds/rounds-manifest.json"
+SCHEMA = "rounds-manifest/1"
+SHA_CLAIM = re.compile(r"^[0-9a-f]{64}$")
+HONEST = "证据本体不在本地、内容不可核对"
+
+
+def git_cmd(root, args, text=False):
+    try:
+        return subprocess.run(
+            ["git", "-C", str(root), *args],
+            check=False, capture_output=True, text=text,
+        )
+    except OSError as exc:
+        raise RuntimeError(str(exc))
+
+
+def resolve_commit(root, target):
+    rev = target
+    round_id = None
+    if re.fullmatch(r"R\d+", target):
+        round_id = target
+        records = load_tsv(root / "docs/project/round-records.tsv", "round_id")
+        recorded = (records.get(target) or {}).get("archive_commit", "").strip()
+        rev = recorded or "HEAD"
+    proc = git_cmd(root, ["rev-parse", "--verify", "%s^{commit}" % rev], text=True)
+    if proc.returncode != 0:
+        return None, round_id
+    return proc.stdout.strip(), round_id
+
+
+def load_commit_manifest(root, commit):
+    proc = git_cmd(root, ["show", "%s:%s" % (commit, MANIFEST_REL)])
+    if proc.returncode != 0:
+        raise RuntimeError("manifest missing at %s" % commit)
+    return json.loads(proc.stdout.decode("utf-8"))
+
+
+def blob_at(root, commit, path):
+    proc = git_cmd(root, ["show", "%s:%s" % (commit, path)])
+    if proc.returncode != 0:
+        return None
+    return proc.stdout
+
+
+def sha256_bytes(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def iter_files(document, round_id):
+    if not isinstance(document, dict):
+        return
+    if round_id is None:
+        evidence = document.get("evidence") or []
+        if isinstance(evidence, list):
+            for item in evidence:
+                yield item
+    rounds = document.get("rounds") or []
+    if not isinstance(rounds, list):
+        return
+    for item in rounds:
+        if not isinstance(item, dict):
+            continue
+        if round_id and item.get("id") != round_id:
+            continue
+        files = item.get("files") or []
+        if isinstance(files, list):
+            for entry in files:
+                yield entry
+
+
+def structure_problems(document, round_id):
+    if not isinstance(document, dict) or document.get("schema") != SCHEMA:
+        return [("manifest", "schema")]
+    rounds = document.get("rounds") or []
+    if round_id and not any(isinstance(item, dict) and item.get("id") == round_id for item in rounds):
+        return [(round_id, "missing-round")]
+    problems = []
+    seen = set()
+    for entry in iter_files(document, round_id):
+        if not isinstance(entry, dict):
+            problems.append(("manifest", "entry"))
+            continue
+        path = entry.get("path")
+        if not isinstance(path, str) or not path or path.startswith("/") or ".." in path.split("/"):
+            problems.append((str(path or "manifest"), "path"))
+            continue
+        if path in seen:
+            problems.append((path, "duplicate"))
+        seen.add(path)
+        if type(entry.get("bytes")) is not int or entry.get("bytes") < 0:
+            problems.append((path, "bytes"))
+        if not isinstance(entry.get("type"), str) or not entry.get("type"):
+            problems.append((path, "type"))
+        coverage = entry.get("coverage")
+        claimed = entry.get("sha256")
+        absent = entry.get("absent")
+        private = path == "collab" or path.startswith("collab/")
+        if private and claimed:
+            problems.append((path, "private-hash"))
+        if coverage == "sha256":
+            if not isinstance(claimed, str) or not SHA_CLAIM.fullmatch(claimed) or absent is not None:
+                problems.append((path, "sha256"))
+        elif coverage == "absent":
+            if absent not in ABSENT or claimed is not None:
+                problems.append((path, "absent"))
+        elif coverage is None and claimed:
+            if not isinstance(claimed, str) or not SHA_CLAIM.fullmatch(claimed):
+                problems.append((path, "sha256"))
+        elif coverage is not None:
+            problems.append((path, "coverage"))
+    return problems
+
+
+def hash_mismatches(entries, read_blob):
+    mismatches = []
+    hashed = 0
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        claimed = entry.get("sha256")
+        if not isinstance(claimed, str) or not claimed:
+            continue
+        path = entry.get("path") or "manifest"
+        hashed += 1
+        blob = read_blob(path)
+        measured = sha256_bytes(blob) if blob is not None else "absent"
+        if measured != claimed:
+            mismatches.append((path, claimed, measured))
+    return hashed, mismatches
+
+
+def worktree_hash_rc(root):
+    path = root / MANIFEST_REL
+    if not (root / "collab").is_dir() or not path.is_file():
+        return 0
+    document = json.loads(path.read_text(encoding="utf-8"))
+
+    def read_blob(rel):
+        live = root / rel
+        if not live.is_file():
+            return None
+        return live.read_bytes()
+
+    _hashed, mismatches = hash_mismatches(iter_files(document, None), read_blob)
+    for item_path, claimed, measured in mismatches:
+        print("HASH-MISMATCH path=%s claimed=%s measured=%s" % (item_path, claimed, measured))
+    return 1 if mismatches else 0
+
+
+def verify_commit(root, target):
+    local = (root / "collab").is_dir()
+    try:
+        commit, round_id = resolve_commit(root, target)
+        if not commit:
+            return fail("commit not found: %s" % target)
+        document = load_commit_manifest(root, commit)
+    except (RuntimeError, UnicodeError, json.JSONDecodeError) as exc:
+        return fail(str(exc))
+    if not local:
+        print("verify-commit mode=degraded commit=%s" % commit)
+        print(HONEST)
+        problems = structure_problems(document, round_id)
+        for item_path, check in problems:
+            print("manifest_structure=FAIL path=%s check=%s" % (item_path, check))
+        print("manifest_structure=PASS" if not problems else "manifest_structure=FAIL")
+        print("content_verified=no")
+        return 1 if problems else 0
+    problems = structure_problems(document, round_id)
+    if problems:
+        for item_path, check in problems:
+            print("manifest_structure=FAIL path=%s check=%s" % (item_path, check))
+        return 1
+
+    def read_blob(rel):
+        blob = blob_at(root, commit, rel)
+        if blob is not None:
+            return blob
+        live = root / rel
+        if rel.startswith("collab/") and live.is_file():
+            return live.read_bytes()
+        return None
+
+    try:
+        hashed, mismatches = hash_mismatches(list(iter_files(document, round_id)), read_blob)
+    except (OSError, RuntimeError) as exc:
+        return fail(str(exc))
+    print("verify-commit mode=local commit=%s hashed=%d mismatches=%d" % (
+        commit, hashed, len(mismatches)))
+    for item_path, claimed, measured in mismatches:
+        print("HASH-MISMATCH path=%s claimed=%s measured=%s" % (item_path, claimed, measured))
+    return 1 if mismatches else 0
+
+
 def process_rc(results):
     if any(item == "inconsistent" or item == "nonconforming" for item in results):
         return 1
@@ -393,14 +589,18 @@ def process_rc(results):
 
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("check",))
-    parser.add_argument("round_id", nargs="?")
+    parser.add_argument("command", choices=("check", "verify-commit"))
+    parser.add_argument("target", nargs="?")
     parser.add_argument("--all", action="store_true")
     parser.add_argument("--root", default=".")
     args = parser.parse_args(argv)
-    if args.all == bool(args.round_id):
-        return fail("pass --all or one round id")
     root = Path(args.root).resolve()
+    if args.command == "verify-commit":
+        if args.all or not args.target:
+            return fail("verify-commit needs a commit or round id")
+        return verify_commit(root, args.target)
+    if args.all == bool(args.target):
+        return fail("pass --all or one round id")
     try:
         ids, index, dirs, records = universe(root)
         manifest = manifest_rounds(root / "docs/project/rounds/rounds-manifest.json")
@@ -410,8 +610,8 @@ def main(argv):
     if ids is None:
         print("rounds=0 source=collab-absent")
         return 0
-    wanted = sorted(ids, key=lambda item: int(item[1:])) if args.all else [args.round_id]
-    if not args.all and not re.fullmatch(r"R\d+", args.round_id):
+    wanted = sorted(ids, key=lambda item: int(item[1:])) if args.all else [args.target]
+    if not args.all and not re.fullmatch(r"R\d+", args.target):
         return fail("round id must look like R74")
     results = []
     try:
@@ -423,7 +623,13 @@ def main(argv):
         return fail(str(exc))
     if args.all:
         print("evidence_missing=%d" % results.count("exempt"))
-    return process_rc(results)
+    rc = process_rc(results)
+    try:
+        if worktree_hash_rc(root):
+            return 1
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        return fail(str(exc))
+    return rc
 
 
 if __name__ == "__main__":
