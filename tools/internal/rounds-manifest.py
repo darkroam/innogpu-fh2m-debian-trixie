@@ -132,9 +132,13 @@ def close_facts(rows):
         if len(row) < 5:
             continue
         action, role, result = row[2], row[1], row[4]
-        if action in {"领取", "交付", "闭合", "挂起"}:
+        if action in {"领取", "交付", "闭合", "挂起", "补注", "轮通过", "轮闭合", "轮挂起"}:
             terminal = action
+        if action == "补注" and "轮通过" in result:
+            terminal = "轮通过"
         if role == "dsh" and action in {"终审", "闭合"} and "收档" in result:
+            dsh_close = True
+        if role == "dsh" and action == "补注" and "轮通过" in result:
             dsh_close = True
         if role == "dsh" and action == "闭合" and "收档" in result:
             terminal = "闭合"

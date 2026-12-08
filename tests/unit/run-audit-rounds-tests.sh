@@ -64,7 +64,7 @@ mark "suspend_missing" "$ok"
 # 3. closed ledger, INDEX fell back to 开发中: inconsistent.
 dir="$WORK/regress"
 index_of "$dir" '| R01 | 2026-12-08 | topic | 开发中 |'
-ledger "$dir" '| 2026-12-08T14:10+0800 | dsh | 闭合 | x | 终审收档 | pointer |'
+ledger "$dir" '| 2026-12-08T14:10+0800 | dsh | 轮闭合 | x | 终审收档 | pointer |'
 rc="$(run_check "$dir")"
 ok=0
 [[ $rc -eq 1 ]] && grep -Fq 'ROUND-INCONSISTENT R01 source=index status=开发中' "$dir.out" && ok=1
@@ -181,12 +181,45 @@ printf '%s\n' '| 轮次 | 日期 | 主题 | 状态 |' '|---|---|---|---|' \
 } > "$dir/collab/R01-2026-12-08-one/report.md"
 {
     printf '%s\n' '| 时间 | 角色 | 动作 | 涉及文件 | 结果 | 指针 |' '|---|---|---|---|---|---|'
-    printf '%s\n' '| 2026-12-08 +08:00 | dsh | 闭合 | x | 终审收档 | pointer |'
+    printf '%s\n' '| 2026-12-08 +08:00 | dsh | 轮闭合 | x | 终审收档 | pointer |'
 } > "$dir/collab/R02-2026-12-08-two/report.md"
 rc="$(run_check "$dir")"
 ok=0
 [[ $rc -eq 1 ]] && grep -Fq 'ROUND-UNKNOWN R01' "$dir.out" && grep -Fq 'ROUND-INCONSISTENT R02' "$dir.out" && ok=1
 mark "inconsistent_beats_unknown" "$ok"
+
+
+# 13. stage 终审/收档 does not close a still-open round (R57/R74 shape).
+dir="$WORK/stage-close"
+index_of "$dir" '| R01 | 2026-12-08 | topic | 挂起 |'
+ledger "$dir" '| 2026-12-08T14:10+0800 | dsh | 终审 | x | 裁定通过，收档 commit abc | pointer |'
+rc="$(run_check "$dir")"
+ok=0
+[[ $rc -eq 2 ]] && grep -Fq 'ROUND-UNKNOWN R01 source=suspend-fields' "$dir.out" && ok=1
+mark "stage_close_not_round" "$ok"
+
+# 14. a 闭合 while INDEX is still 待审查 is not a round close (R63 shape).
+dir="$WORK/batch-close"
+index_of "$dir" '| R01 | 2026-12-08 | topic | 待审查 |'
+{
+    printf '%s\n' '| 时间 | 角色 | 动作 | 涉及文件 | 结果 | 指针 |'
+    printf '%s\n' '|---|---|---|---|---|---|'
+    printf '%s\n' '| 2026-12-08T14:10+0800 | dsh | 闭合 | x | 阶段闭环 | pointer |'
+    printf '%s\n' '| 2026-12-08T14:11+0800 | codex | 交付 | x | 下一阶段交付 | pointer |'
+} > "$dir/collab/R01-2026-12-08-topic/report.md"
+rc="$(run_check "$dir")"
+ok=0
+[[ $rc -eq 0 ]] && grep -Fq 'ROUND-NOT-YET R01 source=ledger-row' "$dir.out" && ok=1
+mark "batch_close_not_round" "$ok"
+
+# 15. explicit 轮闭合 closes even when it is not the last lifecycle row.
+dir="$WORK/round-word"
+index_of "$dir" '| R01 | 2026-12-08 | topic | 开发中 |'
+ledger "$dir" '| 2026-12-08T14:10+0800 | dsh | 轮闭合 | x | 本轮通过 | pointer |'
+rc="$(run_check "$dir")"
+ok=0
+[[ $rc -eq 1 ]] && grep -Fq 'ROUND-INCONSISTENT R01 source=index status=开发中' "$dir.out" && ok=1
+mark "round_word_closes" "$ok"
 
 echo "tests_total=$((passed + failed)) tests_passed=$passed tests_failed=$failed"
 [[ $failed -eq 0 ]]

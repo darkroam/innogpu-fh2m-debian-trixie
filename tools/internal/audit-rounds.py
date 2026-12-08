@@ -17,7 +17,7 @@ from pathlib import Path
 
 LEGAL = ("待开发", "开发中", "待审查", "挂起", "通过")
 LEGACY = ("返工", "已提交", "执行中")
-LIFE = {"领取", "交付", "闭合", "挂起", "终审"}
+LIFE = {"领取", "交付", "闭合", "挂起", "终审", "补注", "轮通过", "轮闭合", "轮挂起"}
 ABSENT = {"pre-evidence-institution", "artifact-volatile", "deliberately-kept-out"}
 TIME_RE = re.compile(
     r"^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2})(?::\d{2})?)?(?: ?(?:\+|-)\d{2}:?\d{2})?$"
@@ -58,29 +58,34 @@ def is_separator(row):
 
 
 def pipe_rows(text):
-    table = []
-    started = False
-    for line_no, line in enumerate(text.splitlines(), 1):
-        if line.strip().startswith("|"):
-            table.append((line_no, cells(line)))
-            started = True
-        elif started:
-            break
-    if len(table) < 2 or not is_separator(table[1][1]):
-        return []
-    width = len(table[0][1])
+    lines = text.splitlines()
     rows = []
-    for line_no, row in table[2:]:
-        if len(row) != width or len(row) < 5:
+    index = 0
+    while index < len(lines):
+        if not lines[index].strip().startswith("|"):
+            index += 1
             continue
-        rows.append({
-            "line": line_no,
-            "time": row[0],
-            "role": row[1],
-            "action": row[2],
-            "result": row[4],
-            "pointer": row[5] if len(row) > 5 else "",
-        })
+        block = []
+        while index < len(lines) and lines[index].strip().startswith("|"):
+            block.append((index + 1, cells(lines[index])))
+            index += 1
+        if len(block) < 2 or not is_separator(block[1][1]):
+            continue
+        header = block[0][1]
+        if len(header) < 6 or header[2] != "动作":
+            continue
+        width = len(header)
+        for line_no, row in block[2:]:
+            if len(row) != width or len(row) < 5:
+                continue
+            rows.append({
+                "line": line_no,
+                "time": row[0],
+                "role": row[1],
+                "action": row[2],
+                "result": row[4],
+                "pointer": row[5] if len(row) > 5 else "",
+            })
     return rows
 
 
@@ -137,26 +142,35 @@ def time_ok(value):
     return True
 
 
-def close_state(row):
-    if row is None:
-        return "open"
-    if not time_ok(row["time"]):
-        return "bad-time"
-    if row["action"] == "闭合":
-        return "closed"
-    if row["role"] == "dsh" and row["action"] in {"终审", "闭合"} and "收档" in row["result"]:
-        return "closed"
-    return "open"
-
-
 def last_life(rows):
     life = [row for row in rows if row["action"] in LIFE]
     return life[-1] if life else None
 
 
+def is_passed(rows, status):
+    """v2 round pass: 轮通过 / 轮闭合, or a 补注 that says 轮通过.
+
+    A historical 闭合 counts only when INDEX is already 通过. 终审 and 收档
+    never close a round.
+    """
+    for row in rows:
+        action = row["action"]
+        result = row["result"]
+        if action in {"轮通过", "轮闭合"}:
+            return True
+        if action == "补注" and "轮通过" in result:
+            return True
+        if action == "闭合" and status == "通过":
+            return True
+    return False
+
+
 def has_dsh_close(rows):
     return any(
-        row["role"] == "dsh" and row["action"] in {"终审", "闭合"} and "收档" in row["result"]
+        row["role"] == "dsh" and (
+            row["action"] in {"轮通过", "轮闭合", "闭合"}
+            or (row["action"] == "补注" and "轮通过" in row["result"])
+        )
         for row in rows
     )
 
@@ -261,7 +275,7 @@ def judge(root, rid, index_row, directory, manifest, records, rulings):
     if report and report.is_file():
         rows = pipe_rows(report.read_text(encoding="utf-8"))
     last = last_life(rows)
-    state = close_state(last)
+    state = "bad-time" if last and not time_ok(last["time"]) else "open"
     listed = manifest.get(rid, [])
     if listed:
         problem = None
@@ -286,7 +300,7 @@ def judge(root, rid, index_row, directory, manifest, records, rulings):
         emit("UNKNOWN", rid, source="ledger-row", line=last["line"])
         return "unknown"
 
-    closed = state == "closed"
+    closed = is_passed(rows, status)
     if closed and status != "通过":
         emit("INCONSISTENT", rid, source="index", status=status, line=last["line"])
         return "inconsistent"
