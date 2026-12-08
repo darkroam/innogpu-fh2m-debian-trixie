@@ -250,6 +250,7 @@ docs/project/multiagent-collab.md
 docs/project/onboarding.md
 docs/project/round-lifecycle-rulings.tsv
 docs/project/round-lifecycle.md
+docs/project/round-records.tsv
 docs/project/rounds/rounds-manifest.json
 docs/project/source-license-audit.md
 docs/project/source-license-inventory.tsv
