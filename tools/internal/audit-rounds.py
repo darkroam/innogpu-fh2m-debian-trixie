@@ -333,11 +333,12 @@ def judge(root, rid, index_row, directory, manifest, records, rulings):
         return "inconsistent"
     if not closed and status == "挂起":
         gaps = suspend_gaps(rows)
+        suspend_line = next((row["line"] for row in reversed(rows) if row["action"] == "挂起"), None)
         if gaps:
-            suspend_line = next((row["line"] for row in reversed(rows) if row["action"] == "挂起"), index_line)
-            emit("UNKNOWN", rid, source=gaps[0], line=suspend_line)
+            emit("UNKNOWN", rid, source=gaps[0], line=suspend_line if suspend_line else index_line,
+                 field_line=suspend_line)
             return "unknown"
-        emit("NOT-YET", rid, source="suspend-fields", line=index_line)
+        emit("NOT-YET", rid, source="suspend-fields", line=index_line, field_line=suspend_line)
         return "not-yet"
     if not closed and status == "待开发":
         if directory and (directory / "request.md").is_file():
@@ -502,18 +503,34 @@ def snapshot_problems(item):
 
 
 def structure_problems(document, round_id):
-    if not isinstance(document, dict) or document.get("schema") != SCHEMA:
-        return [("manifest", "schema")]
+    """Return (problems, schema_state).
+
+    schema_state: "ok" (v2, full checks), "degraded" (v1, run the
+    v1-applicable subset), or "unknown:<version>" (anything else).
+    """
+    if not isinstance(document, dict):
+        return [("manifest", "schema")], "unknown"
+    version = document.get("schema")
+    if version == SCHEMA:
+        state = "ok"
+    elif version == "rounds-manifest/1":
+        state = "degraded"
+    elif not isinstance(version, str) or not version:
+        return [("manifest", "schema")], "unknown"
+    else:
+        return [("manifest", "schema")], "unknown:%s" % version
     rounds = document.get("rounds")
     if not isinstance(rounds, list):
-        return [("manifest", "rounds")]
+        return [("manifest", "rounds")], state
     if round_id and not any(isinstance(item, dict) and item.get("id") == round_id for item in rounds):
-        return [(round_id, "missing-round")]
+        return [(round_id, "missing-round")], state
     problems = []
     for item in rounds:
         if round_id and (not isinstance(item, dict) or item.get("id") != round_id):
             continue
-        problems.extend(snapshot_problems(item))
+        # v2-only per-round snapshot fields; v1 manifests predate them.
+        if state == "ok":
+            problems.extend(snapshot_problems(item))
     seen = set()
     for entry in iter_files(document, round_id):
         if not isinstance(entry, dict):
@@ -547,7 +564,7 @@ def structure_problems(document, round_id):
                 problems.append((path, "sha256"))
         elif coverage is not None:
             problems.append((path, "coverage"))
-    return problems
+    return problems, state
 
 
 def hash_mismatches(entries, read_blob):
@@ -598,13 +615,25 @@ def verify_commit(root, target):
     if not local:
         print("verify-commit mode=degraded commit=%s" % commit)
         print(HONEST)
-        problems = structure_problems(document, round_id)
+        problems, schema_state = structure_problems(document, round_id)
+        if schema_state.startswith("unknown"):
+            print("manifest_schema=unknown version=%s" % schema_state.split(":", 1)[-1])
+            return 2
+        if schema_state == "degraded":
+            print("degraded schema=1")
+            print("degraded_note=v1 predates per-round snapshot fields; structure checks that do not need them still run, snapshot checks are skipped")
         for item_path, check in problems:
             print("manifest_structure=FAIL path=%s check=%s" % (item_path, check))
         print("manifest_structure=PASS" if not problems else "manifest_structure=FAIL")
         print("content_verified=no")
         return 1 if problems else 0
-    problems = structure_problems(document, round_id)
+    problems, schema_state = structure_problems(document, round_id)
+    if schema_state.startswith("unknown"):
+        print("manifest_schema=unknown version=%s" % schema_state.split(":", 1)[-1])
+        return 2
+    if schema_state == "degraded":
+        print("degraded schema=1")
+        print("degraded_note=v1 predates per-round snapshot fields; structure checks that do not need them still run, snapshot checks are skipped")
     if problems:
         for item_path, check in problems:
             print("manifest_structure=FAIL path=%s check=%s" % (item_path, check))
@@ -777,8 +806,13 @@ def report_rounds(root, rev):
         return fail(str(exc))
     report_header(commit, document, records, rulings)
     rounds = document.get("rounds") if isinstance(document.get("rounds"), list) else []
-    if document.get("schema") != SCHEMA:
+    schema = document.get("schema")
+    if schema != SCHEMA:
         print("report_source=not-snapshotted")
+        if schema == "rounds-manifest/1":
+            print("degraded schema=1")
+        elif isinstance(schema, str) and schema:
+            print("manifest_schema=unknown version=%s" % schema)
         print("rounds=%d" % len(rounds))
         print("rework_hits=missing")
         print("rework_substantive=missing")
