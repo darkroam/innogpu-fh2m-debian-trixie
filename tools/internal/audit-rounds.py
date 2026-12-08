@@ -644,7 +644,7 @@ def verify_commit(root, target):
                 missing.append(path)
         for path in missing:
             print("EVIDENCE-MISSING path=%s" % path)
-        print("checked=%d skipped=%d" % (checked, skipped))
+        print("checked=%d skipped=%d scope=%s" % (checked, skipped, round_id or "all"))
         print("content_verified=no")
         return 1 if (problems or missing) else 0
     problems, schema_state = structure_problems(document, round_id)
@@ -688,8 +688,8 @@ def verify_commit(root, target):
             missing.append(path)
         else:
             checked += 1
-    print("verify-commit mode=local commit=%s hashed=%d checked=%d skipped=0 mismatches=%d missing=%d" % (
-        commit, hashed, checked, len(mismatches), len(missing)))
+    print("verify-commit mode=local commit=%s hashed=%d checked=%d skipped=0 mismatches=%d missing=%d scope=%s" % (
+        commit, hashed, checked, len(mismatches), len(missing), round_id or "all"))
     for item_path, claimed, measured in mismatches:
         print("HASH-MISMATCH path=%s claimed=%s measured=%s" % (item_path, claimed, measured))
     for path in missing:
