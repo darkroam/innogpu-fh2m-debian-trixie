@@ -221,5 +221,16 @@ ok=0
 [[ $rc -eq 1 ]] && grep -Fq 'ROUND-INCONSISTENT R01 source=index status=开发中' "$dir.out" && ok=1
 mark "round_word_closes" "$ok"
 
+# 16. a ruled pre-evidence gap is exempt, not red, and counted.
+dir="$WORK/exempt"
+index_of "$dir" '| R01 | 2026-12-08 | topic | 通过 |'
+ledger "$dir" '| 2026-12-08 +08:00 | dsh | 终审 | x | 裁定通过，收档 | pointer |'
+mkdir -p "$dir/docs/project"
+printf '%s\n' $'round_id\treason\tstatus\tcorrection' $'R01\tpre-evidence-institution\t已裁定\tabsent=pre-evidence-institution' > "$dir/docs/project/round-lifecycle-rulings.tsv"
+rc="$(run_check "$dir")"
+ok=0
+[[ $rc -eq 0 ]] && grep -Fq 'ROUND-EXEMPT R01 reason=pre-evidence-institution ruling=已裁定' "$dir.out" && grep -Fq 'evidence_missing=1' "$dir.out" && ok=1
+mark "ruled_absent_exempt" "$ok"
+
 echo "tests_total=$((passed + failed)) tests_passed=$passed tests_failed=$failed"
 [[ $failed -eq 0 ]]

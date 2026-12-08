@@ -161,6 +161,10 @@ rc=1。原因要具体到哪一条谓词。裁定状态只有 `待裁定` 和 `�
 本规格生效前已闭合、又没有记录行的轮，原因用 `pre-evidence-institution`，裁定状态先写 `待裁定`。
 这不是 `unknown`，也不自动算 `consistent`。
 
+裁定表把该原因写成 `已裁定`，且矫正列是 `absent=pre-evidence-institution` 时，这轮豁免。
+INDEX 必须是 `通过`，并且没有归档记录。输出 `ROUND-EXEMPT`，rc 不算 1。
+这仍不是 `consistent`。全量审计另打一行 `evidence_missing=<轮数>`，留给阶段 5。
+
 ## absent 词表
 
 证据项可以缺，但只能用这三个词：
@@ -182,4 +186,5 @@ rc=1。原因要具体到哪一条谓词。裁定状态只有 `待裁定` 和 `�
 | `suspended-excluded` | 只算已闭合轮。挂起不进分母 |
 | `suspended-listed` | 已闭合轮加挂起轮。挂起另起一列，不并进通过数 |
 
+证据缺失轮数单列：已裁定 `absent=pre-evidence-institution` 的轮。不并进通过数。
 本阶段不定默认口径。

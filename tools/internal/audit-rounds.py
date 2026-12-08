@@ -267,6 +267,13 @@ def ruling_for(rulings, rid, reason):
     return "待裁定"
 
 
+def ruled_absent(rulings, rid):
+    row = rulings.get(rid)
+    if not row or row.get("reason") != "pre-evidence-institution":
+        return False
+    return ruling_for(rulings, rid, "pre-evidence-institution") == "已裁定"
+
+
 def judge(root, rid, index_row, directory, manifest, records, rulings):
     status = index_row["status"] if index_row else None
     index_line = index_row["line"] if index_row else None
@@ -299,6 +306,10 @@ def judge(root, rid, index_row, directory, manifest, records, rulings):
     if state == "bad-time":
         emit("UNKNOWN", rid, source="ledger-row", line=last["line"])
         return "unknown"
+    if status == "通过" and not records.get(rid) and ruled_absent(rulings, rid):
+        emit("EXEMPT", rid, reason="pre-evidence-institution", ruling="已裁定",
+             source="evidence", line=last["line"] if last else index_line)
+        return "exempt"
 
     closed = is_passed(rows, status)
     if closed and status != "通过":
@@ -410,6 +421,8 @@ def main(argv):
             ))
     except RuntimeError as exc:
         return fail(str(exc))
+    if args.all:
+        print("evidence_missing=%d" % results.count("exempt"))
     return process_rc(results)
 
 
