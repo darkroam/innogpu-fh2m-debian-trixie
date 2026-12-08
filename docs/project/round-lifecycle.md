@@ -204,7 +204,11 @@ INDEX 必须是 `通过`，并且没有归档记录。输出 `ROUND-EXEMPT`，rc
 
 度量命令是 `python3 tools/internal/audit-rounds.py report`。只打到标准输出，不把台账正文写进 Git。
 
-头部三行是 `predicate=v2`、`verdict_table=v1`、`generator_commit=` 加运行时 `HEAD`。Git 读不到就写 `missing`，不编造。
+头部三行是 `predicate=v2`、`verdict_table=v1`、`generator_commit=` 加被读的那个提交。默认是 `HEAD`。解析不到提交就 `AUDITOR-ERROR`，不编造数字。
+
+`report` 只读该提交里的清单、`round-records.tsv` 和裁定表。不读工作区 `collab/`。没有 `collab/` 也能出数。同一提交跑两次，输出逐字节相同。
+
+清单 schema 是 `rounds-manifest/2`。生成器在每轮记下 `status`、`closed`、返工三项、`has_build_row`、`has_archive_row`、`judge`，以及能解析的 `build_time` / `archive_time`。`judge` 只来自 `audit-rounds.judge_label`。旧 schema 没有这些字段时，`report` 标 `not-snapshotted`，不回退去读活台账。
 
 返工看结果格。裁决词表 v1 命中一行算一次。结果格含 `P3`，且不含 `P1`、`P2`、`有条件通过`，这行不计。含 `P1`、`P2` 或 `有条件通过` 的另计为实质返工。
 

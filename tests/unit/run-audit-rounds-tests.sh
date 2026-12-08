@@ -262,11 +262,21 @@ python3 - "$dir/docs/project/rounds/rounds-manifest.json" "$claimed" << 'PY'
 import json, sys
 path, claimed = sys.argv[1], sys.argv[2]
 json.dump({
-    "schema": "rounds-manifest/1",
+    "schema": "rounds-manifest/2",
     "source": "collab",
     "evidence": [],
     "rounds": [{
         "id": "R01",
+        "status": "通过",
+        "closed": True,
+        "rework_hits": 0,
+        "rework_substantive": 0,
+        "rework_p3": 0,
+        "has_build_row": False,
+        "has_archive_row": False,
+        "judge": "consistent",
+        "build_time": None,
+        "archive_time": None,
         "files": [{
             "path": "docs/project/rounds/note.txt",
             "bytes": 10,
@@ -302,7 +312,7 @@ import hashlib, json, pathlib, sys
 note, dest = sys.argv[1], sys.argv[2]
 raw = pathlib.Path(note).read_bytes()
 json.dump({
-    "schema": "rounds-manifest/1",
+    "schema": "rounds-manifest/2",
     "source": "collab-absent",
     "evidence": [{
         "path": "docs/project/rounds/note.txt",
@@ -334,9 +344,9 @@ ok=0
     && ok=1
 mark "sparse_clone_degraded" "$ok"
 
-# 19. report counts a verdict hit, skips a P3-only line, and does not echo the result cell.
+# 19. report reads the committed snapshot, ignores live collab, and matches check.
 dir="$WORK/report"
-mkdir -p "$dir/collab/R01-2026-12-08-open" "$dir/collab/R02-2026-12-08-wait" "$dir/collab/R03-2026-12-08-old" "$dir/docs/project"
+mkdir -p "$dir/collab/R01-2026-12-08-open" "$dir/collab/R02-2026-12-08-wait" "$dir/collab/R03-2026-12-08-old" "$dir/docs/project/rounds"
 printf '%s\n' '| 轮次 | 日期 | 主题 | 状态 |' '|---|---|---|---|' \
     '| R01 | 2026-12-08 | open | 待审查 |' \
     '| R02 | 2026-12-08 | wait | 挂起 |' \
@@ -363,21 +373,32 @@ printf '%s\n' '# request' > "$dir/collab/R03-2026-12-08-old/request.md"
 printf '%s\n' $'round_id\treason\tstatus\tcorrection' \
     $'R03\tpre-evidence-institution\t已裁定\tabsent=pre-evidence-institution' \
     > "$dir/docs/project/round-lifecycle-rulings.tsv"
+python3 "$ROOT/tools/internal/rounds-manifest.py" gen --root "$dir" >"$dir.gen" 2>"$dir.gen.err"
+git -C "$dir" init -q
+git -C "$dir" -c user.email=t@example.com -c user.name=t add docs
+git -C "$dir" -c user.email=t@example.com -c user.name=t commit -q -m fixture
+python3 "$TOOL" check --all --root "$dir" >"$dir.check" 2>"$dir.err"
+check_rc=$?
 python3 "$TOOL" report --root "$dir" >"$dir.out" 2>"$dir.err"
 rc=$?
+python3 "$TOOL" report HEAD --root "$dir" >"$dir.again" 2>"$dir.err"
+cmp -s "$dir.out" "$dir.again"
+same=$?
 ok=0
-[[ $rc -eq 0 ]] \
-    && grep -Fq 'predicate=v2' "$dir.out" \
-    && grep -Fq 'verdict_table=v1' "$dir.out" \
-    && grep -Fq 'generator_commit=missing' "$dir.out" \
-    && grep -Fq 'denominator=suspended-excluded,suspended-listed' "$dir.out" \
-    && grep -Fq 'hashed=0' "$dir.out" \
-    && grep -Fq 'hashed=0不是内容已核' "$dir.out" \
+[[ $check_rc -eq 0 && $rc -eq 0 && $same -eq 0 ]] \
+    && grep -Fq 'report_source=commit' "$dir.out" \
+    && grep -Fq 'manifest_schema=rounds-manifest/2' "$dir.out" \
     && grep -Fq 'rework_hits=1' "$dir.out" \
     && grep -Fq 'rework_substantive=1' "$dir.out" \
     && grep -Fq 'rework_p3_skipped=1' "$dir.out" \
     && grep -Fq 'suspended=1' "$dir.out" \
     && grep -Fq 'evidence_missing=1' "$dir.out" \
+    && grep -Fq 'evidence_missing=1' "$dir.check" \
+    && grep -Fq 'judge_exempt=1' "$dir.out" \
+    && grep -Fq 'judge_not_yet=2' "$dir.out" \
+    && grep -Fq 'judge_consistent=0' "$dir.out" \
+    && grep -c 'ROUND-EXEMPT' "$dir.check" | grep -qx 1 \
+    && grep -c 'ROUND-NOT-YET' "$dir.check" | grep -qx 2 \
     && grep -Fq 'index_passed=1' "$dir.out" \
     && grep -Fq 'closed=1' "$dir.out" \
     && grep -Fq 'passed=0' "$dir.out" \
@@ -389,14 +410,44 @@ ok=0
     && ! grep -Fq 'SECRET-PHRASE-DO-NOT-LEAK' "$dir.out" \
     && ! grep -Fq '不返工' "$dir.out" \
     && ok=1
-mark "report_metrics" "$ok"
+mark "report_matches_check" "$ok"
+printf '%s\n' 'SECRET-PHRASE-DO-NOT-LEAK live mutation' >> "$dir/collab/R01-2026-12-08-open/report.md"
+printf '%s\n' $'R99\tpre-evidence-institution\t已裁定\tabsent=pre-evidence-institution' >> "$dir/docs/project/round-lifecycle-rulings.tsv"
+rm -rf "$dir/collab"
+python3 "$TOOL" report --root "$dir" >"$dir.nocollab" 2>"$dir.err"
+python3 "$TOOL" report --root "$dir" >"$dir.nocollab2" 2>"$dir.err"
+ok=0
+cmp -s "$dir.out" "$dir.nocollab" && cmp -s "$dir.nocollab" "$dir.nocollab2" && ok=1
+mark "report_ignores_live_collab" "$ok"
+
+# 20. no commit: do not invent numbers from a live tree.
 empty="$WORK/report-empty"
-mkdir -p "$empty"
+mkdir -p "$empty/collab/R01-2026-12-08-topic"
+printf '%s\n' '| 2026-12-08 +08:00 | dsh | 初审 | x | 发回修正。P1 | p |' > "$empty/collab/R01-2026-12-08-topic/report.md"
 python3 "$TOOL" report --root "$empty" >"$empty.out" 2>"$empty.err"
 rc=$?
 ok=0
-[[ $rc -eq 0 ]] && grep -Fq 'rounds=0 source=collab-absent' "$empty.out" && grep -Fq 'predicate=v2' "$empty.out" && ok=1
-mark "report_absent" "$ok"
+[[ $rc -eq 3 ]] && grep -Fq 'AUDITOR-ERROR' "$empty.out" && ! grep -Fq 'rework_hits=1' "$empty.out" && ok=1
+mark "report_without_commit" "$ok"
+
+# 21. an older manifest has no snapshot: stable, and live collab is not consulted.
+old="$WORK/schema1"
+mkdir -p "$old/docs/project/rounds" "$old/collab/R01-2026-12-08-topic"
+printf '%s\n' '| 2026-12-08 +08:00 | qoder | 初审 | x | 发回修正。P1 SECRET-OLD | p |' > "$old/collab/R01-2026-12-08-topic/report.md"
+printf '%s\n' '{"schema":"rounds-manifest/1","source":"collab","evidence":[],"rounds":[{"id":"R01","files":[]}]}' > "$old/docs/project/rounds/rounds-manifest.json"
+git -C "$old" init -q
+git -C "$old" -c user.email=t@example.com -c user.name=t add docs
+git -C "$old" -c user.email=t@example.com -c user.name=t commit -q -m old
+python3 "$TOOL" report --root "$old" >"$old.out" 2>"$old.err"
+python3 "$TOOL" report --root "$old" >"$old.again" 2>"$old.err"
+ok=0
+cmp -s "$old.out" "$old.again" \
+    && grep -Fq 'report_source=not-snapshotted' "$old.out" \
+    && grep -Fq 'rework_hits=missing' "$old.out" \
+    && ! grep -Fq 'SECRET-OLD' "$old.out" \
+    && ! grep -Fq 'rework_hits=1' "$old.out" \
+    && ok=1
+mark "report_old_schema_stable" "$ok"
 
 echo "tests_total=$((passed + failed)) tests_passed=$passed tests_failed=$failed"
 [[ $failed -eq 0 ]]

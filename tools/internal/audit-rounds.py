@@ -7,7 +7,7 @@ order, not the numeric maximum.
 
 verify-commit rehashes claims in the manifest at a commit. A matching hash
 is not proof the bytes are true. The trust root is the committer.
-report prints metrics to stdout. It does not copy ledger prose into Git.
+report reads one commit manifest, records and rulings. It does not read collab.
 """
 
 import argparse
@@ -118,10 +118,8 @@ def directories(collab):
     return found
 
 
-def load_tsv(path, key):
-    if not path.is_file():
-        return {}
-    lines = path.read_text(encoding="utf-8").splitlines()
+def load_tsv_text(text, key):
+    lines = text.splitlines() if text else []
     if not lines:
         return {}
     header = lines[0].split("\t")
@@ -135,6 +133,12 @@ def load_tsv(path, key):
         row = {name: values[i] if i < len(values) else "" for i, name in enumerate(header)}
         records[row[key]] = row
     return records
+
+
+def load_tsv(path, key):
+    if not path.is_file():
+        return {}
+    return load_tsv_text(path.read_text(encoding="utf-8"), key)
 
 
 def time_ok(value):
@@ -397,7 +401,7 @@ def universe(root):
 
 
 MANIFEST_REL = "docs/project/rounds/rounds-manifest.json"
-SCHEMA = "rounds-manifest/1"
+SCHEMA = "rounds-manifest/2"
 SHA_CLAIM = re.compile(r"^[0-9a-f]{64}$")
 HONEST = "证据本体不在本地、内容不可核对"
 
@@ -466,13 +470,50 @@ def iter_files(document, round_id):
                 yield entry
 
 
+JUDGE_LABELS = {"consistent", "inconsistent", "unknown", "not-yet", "exempt", "nonconforming"}
+SNAPSHOT_BOOLS = ("closed", "has_build_row", "has_archive_row")
+SNAPSHOT_INTS = ("rework_hits", "rework_substantive", "rework_p3")
+
+
+def snapshot_problems(item):
+    if not isinstance(item, dict):
+        return [("manifest", "round")]
+    rid = item.get("id") if isinstance(item.get("id"), str) else "manifest"
+    problems = []
+    if "status" not in item or (item.get("status") is not None and not isinstance(item.get("status"), str)):
+        problems.append((rid, "status"))
+    if item.get("judge") not in JUDGE_LABELS:
+        problems.append((rid, "judge"))
+    for key in SNAPSHOT_BOOLS:
+        if type(item.get(key)) is not bool:
+            problems.append((rid, key))
+    for key in SNAPSHOT_INTS:
+        value = item.get(key)
+        if type(value) is not int or value < 0:
+            problems.append((rid, key))
+    for key in ("build_time", "archive_time"):
+        if key not in item:
+            problems.append((rid, key))
+            continue
+        value = item.get(key)
+        if value is not None and (not isinstance(value, str) or not TIME_RE.fullmatch(value)):
+            problems.append((rid, key))
+    return problems
+
+
 def structure_problems(document, round_id):
     if not isinstance(document, dict) or document.get("schema") != SCHEMA:
         return [("manifest", "schema")]
-    rounds = document.get("rounds") or []
+    rounds = document.get("rounds")
+    if not isinstance(rounds, list):
+        return [("manifest", "rounds")]
     if round_id and not any(isinstance(item, dict) and item.get("id") == round_id for item in rounds):
         return [(round_id, "missing-round")]
     problems = []
+    for item in rounds:
+        if round_id and (not isinstance(item, dict) or item.get("id") != round_id):
+            continue
+        problems.extend(snapshot_problems(item))
     seen = set()
     for entry in iter_files(document, round_id):
         if not isinstance(entry, dict):
@@ -660,38 +701,96 @@ def head_commit(root):
     return proc.stdout.strip() or "missing"
 
 
-def hashed_claims(root):
-    path = root / MANIFEST_REL
-    if not path.is_file():
-        return 0
-    document = json.loads(path.read_text(encoding="utf-8"))
+def hashed_claims_document(document):
     return sum(
         1 for entry in iter_files(document, None)
         if isinstance(entry, dict) and entry.get("sha256")
     )
 
 
-def report_rounds(root):
-    commit = head_commit(root)
-    try:
-        hashed = hashed_claims(root)
-        ids, index, dirs, records = universe(root)
-        manifest = manifest_rounds(root / MANIFEST_REL)
-        rulings = load_tsv(root / "docs/project/round-lifecycle-rulings.tsv", "round_id")
-    except (OSError, UnicodeError, json.JSONDecodeError, KeyError) as exc:
-        return fail(str(exc))
+def commit_text(root, commit, rel):
+    blob = blob_at(root, commit, rel)
+    if blob is None:
+        return None
+    return blob.decode("utf-8")
+
+
+def resolve_report_commit(root, rev):
+    proc = git_cmd(root, ["rev-parse", "--verify", "%s^{commit}" % rev], text=True)
+    if proc.returncode != 0:
+        return None
+    return proc.stdout.strip() or None
+
+
+def span_from_snapshot(item):
+    start = parse_stamp(item["build_time"]) if item.get("build_time") else None
+    end = parse_stamp(item["archive_time"]) if item.get("archive_time") else None
+    if not item.get("has_build_row"):
+        reason = "no-build-row"
+    elif not item.get("has_archive_row"):
+        reason = "no-archive-row"
+    elif start is None:
+        reason = "bad-start"
+    elif end is None:
+        reason = "bad-end"
+    else:
+        reason = "ok"
+    days = "missing"
+    minutes = "missing"
+    resolution = "missing"
+    if reason == "ok":
+        days = (end[0] - start[0]).days
+        clock = minute_span(start, end)
+        minutes = "missing" if clock is None else clock
+        resolution = "minute" if clock is not None else "day"
+    return days, minutes, resolution, reason
+
+
+def report_header(commit, document, records, rulings):
+    hashed = hashed_claims_document(document)
     print("predicate=v2")
     print("verdict_table=v1")
     print("generator_commit=%s" % commit)
+    print("manifest_schema=%s" % document.get("schema"))
+    print("records_in_commit=%d" % len(records))
+    print("rulings_in_commit=%d" % len(rulings))
     print("denominator=suspended-excluded,suspended-listed")
     print("denominator_note=both listed; no default; suspended is not folded into passed")
     print("hashed=%d" % hashed)
     if hashed == 0:
         print("hashed_note=阶段4空转：公开清单没有可对的内容哈希，hashed=0不是内容已核")
-    if ids is None:
-        print("rounds=0 source=collab-absent")
+
+
+def report_rounds(root, rev):
+    commit = resolve_report_commit(root, rev)
+    if not commit:
+        return fail("commit not found: %s" % rev)
+    try:
+        document = load_commit_manifest(root, commit)
+        records = load_tsv_text(
+            commit_text(root, commit, "docs/project/round-records.tsv") or "", "round_id",
+        )
+        rulings = load_tsv_text(
+            commit_text(root, commit, "docs/project/round-lifecycle-rulings.tsv") or "", "round_id",
+        )
+    except (OSError, UnicodeError, json.JSONDecodeError, RuntimeError) as exc:
+        return fail(str(exc))
+    report_header(commit, document, records, rulings)
+    rounds = document.get("rounds") if isinstance(document.get("rounds"), list) else []
+    if document.get("schema") != SCHEMA:
+        print("report_source=not-snapshotted")
+        print("rounds=%d" % len(rounds))
+        print("rework_hits=missing")
+        print("rework_substantive=missing")
+        print("rework_p3_skipped=missing")
+        print("suspended=missing")
+        print("evidence_missing=missing")
+        print("closed=missing")
+        print("index_passed=missing")
+        print("passed=missing")
+        print("duration_bucket=missing")
         return 0
-    wanted = sorted(ids, key=lambda item: int(item[1:]))
+    print("report_source=commit")
     labels = []
     spans = []
     rework_hits = 0
@@ -700,56 +799,32 @@ def report_rounds(root):
     suspended = 0
     closed = 0
     index_passed = 0
-    try:
-        for rid in wanted:
-            index_row = index.get(rid)
-            status = index_row["status"] if index_row else None
-            directory = dirs.get(rid)
-            label = judge_label(
-                root, rid, index_row, directory, manifest, records, rulings,
-            )
-            labels.append(label)
-            report = directory / "report.md" if directory else None
-            rows = pipe_rows(report.read_text(encoding="utf-8")) if report and report.is_file() else []
-            classes = [verdict_class(row["result"]) for row in rows]
-            hits = sum(item in {"hit", "substantive"} for item in classes)
-            substantive = sum(item == "substantive" for item in classes)
-            rework_hits += hits
-            rework_substantive += substantive
-            rework_p3 += sum(item == "p3" for item in classes)
-            if status == "挂起":
-                suspended += 1
-            if status == "通过":
-                index_passed += 1
-                if is_passed(rows, status):
-                    closed += 1
-            builds = [row for row in rows if is_build_row(row)]
-            archives = [row for row in rows if is_archive_row(row)]
-            start = parse_stamp(builds[0]["time"]) if builds else None
-            end = parse_stamp(archives[-1]["time"]) if archives else None
-            if not builds:
-                reason = "no-build-row"
-            elif not archives:
-                reason = "no-archive-row"
-            elif start is None:
-                reason = "bad-start"
-            elif end is None:
-                reason = "bad-end"
-            else:
-                reason = "ok"
-            days = "missing"
-            minutes = "missing"
-            resolution = "missing"
-            if reason == "ok":
-                days = (end[0] - start[0]).days
-                clock = minute_span(start, end)
-                minutes = "missing" if clock is None else clock
-                resolution = "minute" if clock is not None else "day"
-            spans.append((rid, days, minutes, resolution, "yes" if is_passed(rows, status) else "no", hits, substantive, reason))
-    except (OSError, UnicodeError, RuntimeError) as exc:
-        return fail(str(exc))
+    wanted = sorted(
+        (item for item in rounds if isinstance(item, dict) and isinstance(item.get("id"), str)),
+        key=lambda item: int(item["id"][1:]) if item["id"][1:].isdigit() else 0,
+    )
+    for item in wanted:
+        label = item.get("judge")
+        labels.append(label)
+        rework_hits += item.get("rework_hits") or 0
+        rework_substantive += item.get("rework_substantive") or 0
+        rework_p3 += item.get("rework_p3") or 0
+        status = item.get("status")
+        if status == "挂起":
+            suspended += 1
+        if status == "通过":
+            index_passed += 1
+        if item.get("closed"):
+            closed += 1
+        days, minutes, resolution, reason = span_from_snapshot(item)
+        spans.append((
+            item["id"], days, minutes, resolution,
+            "yes" if item.get("closed") else "no",
+            item.get("rework_hits") or 0,
+            item.get("rework_substantive") or 0,
+            reason,
+        ))
     passed = labels.count("consistent")
-    listed = closed + suspended
     print("rounds=%d" % len(wanted))
     print("rework_hits=%d" % rework_hits)
     print("rework_substantive=%d" % rework_substantive)
@@ -766,7 +841,7 @@ def report_rounds(root):
     ))
     print("rate_numerator=consistent")
     print("rate_suspended_excluded=%d/%d" % (passed, closed))
-    print("rate_suspended_listed=%d/%d" % (passed, listed))
+    print("rate_suspended_listed=%d/%d" % (passed, closed + suspended))
     buckets = {"negative": 0, "0": 0, "1": 0, "2-7": 0, "8-30": 0, "31+": 0, "missing": 0}
     for rid, days, minutes, resolution, closed_flag, hits, substantive, reason in spans:
         print("SPAN %s days=%s minutes=%s resolution=%s round_closed=%s rework_hits=%s rework_substantive=%s reason=%s" % (
@@ -800,9 +875,9 @@ def main(argv):
     args = parser.parse_args(argv)
     root = Path(args.root).resolve()
     if args.command == "report":
-        if args.all or args.target:
-            return fail("report takes no round id")
-        return report_rounds(root)
+        if args.all:
+            return fail("report takes no --all")
+        return report_rounds(root, args.target or "HEAD")
     if args.command == "verify-commit":
         if args.all or not args.target:
             return fail("verify-commit needs a commit or round id")

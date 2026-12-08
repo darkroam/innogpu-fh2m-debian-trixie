@@ -2,6 +2,9 @@
   "evidence": [],
   "rounds": [
     {
+      "archive_time": null,
+      "build_time": null,
+      "closed": true,
       "date": "2026-08-31",
       "dsh_close": false,
       "files": [
@@ -33,13 +36,23 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": false,
       "id": "R01",
+      "judge": "exempt",
       "ledger_terminal": null,
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [],
       "topic": "文档梳理"
     },
     {
+      "archive_time": null,
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-02",
       "dsh_close": true,
       "files": [
@@ -71,8 +84,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": false,
       "id": "R02",
+      "judge": "exempt",
       "ledger_terminal": "轮通过",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-12-08T16:57"
@@ -80,6 +100,9 @@
       "topic": "suspend-resume缺陷修复"
     },
     {
+      "archive_time": null,
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-02",
       "dsh_close": true,
       "files": [
@@ -111,8 +134,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": false,
       "id": "R03",
+      "judge": "exempt",
       "ledger_terminal": "轮通过",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-12-08T16:57"
@@ -120,6 +150,9 @@
       "topic": "suspend-resume真机验收"
     },
     {
+      "archive_time": null,
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-02",
       "dsh_close": true,
       "files": [
@@ -151,8 +184,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": false,
       "id": "R04",
+      "judge": "exempt",
       "ledger_terminal": "轮通过",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-12-08T16:57"
@@ -160,6 +200,9 @@
       "topic": "suspend-resume显示恢复研究"
     },
     {
+      "archive_time": null,
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-02",
       "dsh_close": true,
       "files": [
@@ -191,8 +234,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": false,
       "id": "R05",
+      "judge": "exempt",
       "ledger_terminal": "轮通过",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-12-08T16:37"
@@ -200,6 +250,9 @@
       "topic": "suspend-resume真机A-B验收"
     },
     {
+      "archive_time": null,
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-02",
       "dsh_close": false,
       "files": [
@@ -231,13 +284,23 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": false,
       "id": "R06",
+      "judge": "exempt",
       "ledger_terminal": null,
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [],
       "topic": "suspend-resume严格定位A-B"
     },
     {
+      "archive_time": null,
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-02",
       "dsh_close": true,
       "files": [
@@ -269,8 +332,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": false,
       "id": "R07",
+      "judge": "exempt",
       "ledger_terminal": "轮通过",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-12-08T16:37"
@@ -278,6 +348,9 @@
       "topic": "suspend-resume观测与触发设计"
     },
     {
+      "archive_time": null,
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-02",
       "dsh_close": true,
       "files": [
@@ -309,8 +382,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": false,
       "id": "R08",
+      "judge": "exempt",
       "ledger_terminal": "轮通过",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-12-08T16:37"
@@ -318,6 +398,9 @@
       "topic": "suspend-resume-primaryFB与DPU观测"
     },
     {
+      "archive_time": null,
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-02",
       "dsh_close": true,
       "files": [
@@ -349,8 +432,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": false,
       "id": "R09",
+      "judge": "exempt",
       "ledger_terminal": "轮通过",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-12-08T16:37"
@@ -358,6 +448,9 @@
       "topic": "suspend-resume单次s2idle复现"
     },
     {
+      "archive_time": null,
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-02",
       "dsh_close": false,
       "files": [
@@ -389,13 +482,23 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": false,
       "id": "R10",
+      "judge": "exempt",
       "ledger_terminal": null,
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [],
       "topic": "suspend-resume彻底修复验收"
     },
     {
+      "archive_time": null,
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-02",
       "dsh_close": true,
       "files": [
@@ -427,8 +530,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": false,
       "id": "R11",
+      "judge": "exempt",
       "ledger_terminal": "轮通过",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-12-08T16:37"
@@ -436,6 +546,9 @@
       "topic": "patch-026生命周期同步修复"
     },
     {
+      "archive_time": null,
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-03",
       "dsh_close": true,
       "files": [
@@ -476,8 +589,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": false,
       "id": "R12",
+      "judge": "exempt",
       "ledger_terminal": "轮通过",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-12-08T16:37"
@@ -485,6 +605,9 @@
       "topic": "patch-027温度work延后"
     },
     {
+      "archive_time": null,
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-03",
       "dsh_close": true,
       "files": [
@@ -525,8 +648,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": false,
       "id": "R13",
+      "judge": "exempt",
       "ledger_terminal": "轮通过",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-12-08T16:37"
@@ -534,6 +664,9 @@
       "topic": "suspend-resume显示恢复背光专项"
     },
     {
+      "archive_time": null,
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-03",
       "dsh_close": false,
       "files": [
@@ -574,13 +707,23 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": false,
       "id": "R14",
+      "judge": "exempt",
       "ledger_terminal": null,
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [],
       "topic": "suspend-resume正式验收矩阵"
     },
     {
+      "archive_time": null,
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-03",
       "dsh_close": true,
       "files": [
@@ -621,8 +764,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": false,
       "id": "R15",
+      "judge": "exempt",
       "ledger_terminal": "轮通过",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-12-08T16:57"
@@ -630,6 +780,9 @@
       "topic": "boot报错归因分析"
     },
     {
+      "archive_time": null,
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-03",
       "dsh_close": false,
       "files": [
@@ -679,13 +832,23 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": false,
       "id": "R16",
+      "judge": "exempt",
       "ledger_terminal": null,
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [],
       "topic": "基座更新迭代评估"
     },
     {
+      "archive_time": null,
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-19",
       "dsh_close": false,
       "files": [
@@ -1032,13 +1195,23 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": false,
       "id": "R17",
+      "judge": "exempt",
       "ledger_terminal": null,
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [],
       "topic": "文档优化迭代"
     },
     {
+      "archive_time": null,
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-20",
       "dsh_close": false,
       "files": [
@@ -1214,8 +1387,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": false,
       "id": "R18",
+      "judge": "exempt",
       "ledger_terminal": "交付",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-21T12:43",
@@ -1231,6 +1411,9 @@
       "topic": "文档优化迭代二"
     },
     {
+      "archive_time": null,
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-21",
       "dsh_close": false,
       "files": [
@@ -1280,8 +1463,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": false,
       "id": "R19",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-21",
@@ -1291,6 +1481,9 @@
       "topic": "文档工具适配"
     },
     {
+      "archive_time": "2026-09-21 +08:00",
+      "build_time": "2026-09-21 +08:00",
+      "closed": true,
       "date": "2026-09-21",
       "dsh_close": true,
       "files": [
@@ -1349,8 +1542,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R20",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-21",
@@ -1372,6 +1572,9 @@
       "topic": "叙事提升与归档批"
     },
     {
+      "archive_time": null,
+      "build_time": "2026-09-22 +08:00",
+      "closed": true,
       "date": "2026-09-22",
       "dsh_close": true,
       "files": [
@@ -1412,8 +1615,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": true,
       "id": "R21",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-22",
@@ -1427,6 +1637,9 @@
       "topic": "叙事批量提升批"
     },
     {
+      "archive_time": null,
+      "build_time": "2026-09-22 +08:00",
+      "closed": true,
       "date": "2026-09-22",
       "dsh_close": false,
       "files": [
@@ -1467,8 +1680,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": true,
       "id": "R22",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-22",
@@ -1482,6 +1702,9 @@
       "topic": "收档措辞补正批"
     },
     {
+      "archive_time": "2026-09-22 +08:00",
+      "build_time": "2026-09-22 +08:00",
+      "closed": true,
       "date": "2026-09-22",
       "dsh_close": true,
       "files": [
@@ -1540,8 +1763,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R23",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-22",
@@ -1561,6 +1791,9 @@
       "topic": "R5悬案与fantgpu主线方案批"
     },
     {
+      "archive_time": null,
+      "build_time": "2026-09-22 +08:00",
+      "closed": true,
       "date": "2026-09-22",
       "dsh_close": false,
       "files": [
@@ -1601,8 +1834,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": true,
       "id": "R24",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-22",
@@ -1617,6 +1857,9 @@
       "topic": "台账瑕疵清扫批"
     },
     {
+      "archive_time": null,
+      "build_time": "2026-09-22 +08:00",
+      "closed": true,
       "date": "2026-09-22",
       "dsh_close": false,
       "files": [
@@ -1711,8 +1954,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": true,
       "id": "R25",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-22",
@@ -1734,6 +1984,9 @@
       "topic": "R5限时离线工程批"
     },
     {
+      "archive_time": null,
+      "build_time": "2026-09-22 +08:00",
+      "closed": true,
       "date": "2026-09-22",
       "dsh_close": false,
       "files": [
@@ -1792,8 +2045,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": true,
       "id": "R26",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-22",
@@ -1809,6 +2069,9 @@
       "topic": "F候选版本提案批"
     },
     {
+      "archive_time": "2026-09-23 +08:00",
+      "build_time": "2026-09-22 +08:00",
+      "closed": true,
       "date": "2026-09-22",
       "dsh_close": true,
       "files": [
@@ -2155,8 +2418,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R27",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 2,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-22",
@@ -2226,6 +2496,9 @@
       "topic": "F-i7实现与离线构建批"
     },
     {
+      "archive_time": "2026-09-23 +08:00",
+      "build_time": "2026-09-23 +08:00",
+      "closed": true,
       "date": "2026-09-23",
       "dsh_close": true,
       "files": [
@@ -2347,8 +2620,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R28",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-23",
@@ -2394,6 +2674,9 @@
       "topic": "i8受监督安装批"
     },
     {
+      "archive_time": "2026-09-23 +08:00",
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-23",
       "dsh_close": true,
       "files": [
@@ -2443,8 +2726,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": false,
       "id": "R29",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-23",
@@ -2457,6 +2747,9 @@
       "topic": "输入设备清理修正批"
     },
     {
+      "archive_time": "2026-09-23 +08:00",
+      "build_time": "2026-09-23 +08:00",
+      "closed": true,
       "date": "2026-09-23",
       "dsh_close": true,
       "files": [
@@ -2506,8 +2799,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R30",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-23",
@@ -2521,6 +2821,9 @@
       "topic": "i10正式离线构建批"
     },
     {
+      "archive_time": "2026-09-24 +08:00",
+      "build_time": "2026-09-23 +08:00",
+      "closed": true,
       "date": "2026-09-23",
       "dsh_close": true,
       "files": [
@@ -2597,8 +2900,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R31",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 1,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-23",
@@ -2617,6 +2927,9 @@
       "topic": "i10受监督安装批"
     },
     {
+      "archive_time": "2026-09-24 +08:00",
+      "build_time": "2026-09-24 +08:00",
+      "closed": true,
       "date": "2026-09-24",
       "dsh_close": true,
       "files": [
@@ -2702,8 +3015,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R32",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-24",
@@ -2717,6 +3037,9 @@
       "topic": "F与Deepin对齐差距项批"
     },
     {
+      "archive_time": "2026-09-24 +08:00",
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-24",
       "dsh_close": true,
       "files": [
@@ -2766,8 +3089,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": false,
       "id": "R33",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-24T10:08",
@@ -2780,6 +3110,9 @@
       "topic": "VPU最小修正批"
     },
     {
+      "archive_time": "2026-09-24 +08:00",
+      "build_time": null,
+      "closed": true,
       "date": "2026-09-24",
       "dsh_close": true,
       "files": [
@@ -2838,8 +3171,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": false,
       "id": "R34",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-24T10:15",
@@ -2852,6 +3192,9 @@
       "topic": "R5观测实现批"
     },
     {
+      "archive_time": "2026-09-28 +08:00",
+      "build_time": "2026-09-28 +08:00",
+      "closed": true,
       "date": "2026-09-24",
       "dsh_close": true,
       "files": [
@@ -2901,8 +3244,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R35",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-24",
@@ -2916,6 +3266,9 @@
       "topic": "i11正式离线构建批"
     },
     {
+      "archive_time": null,
+      "build_time": "2026-09-28 +08:00",
+      "closed": true,
       "date": "2026-09-24",
       "dsh_close": true,
       "files": [
@@ -3001,8 +3354,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": true,
       "id": "R36",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-24",
@@ -3023,6 +3383,9 @@
       "topic": "r5obs1一次观测批"
     },
     {
+      "archive_time": "2026-09-28 +08:00",
+      "build_time": "2026-09-28 +08:00",
+      "closed": true,
       "date": "2026-09-28",
       "dsh_close": true,
       "files": [
@@ -3072,8 +3435,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R37",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-28",
@@ -3090,6 +3460,9 @@
       "topic": "i11受监督安装批"
     },
     {
+      "archive_time": null,
+      "build_time": "2026-09-28 +08:00",
+      "closed": true,
       "date": "2026-09-28",
       "dsh_close": false,
       "files": [
@@ -3148,8 +3521,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": true,
       "id": "R38",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-28",
@@ -3163,6 +3543,9 @@
       "topic": "R5父设备completion静态深挖批"
     },
     {
+      "archive_time": "2026-09-28 +08:00",
+      "build_time": "2026-09-28 +08:00",
+      "closed": true,
       "date": "2026-09-28",
       "dsh_close": true,
       "files": [
@@ -3203,8 +3586,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R39",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-28",
@@ -3220,6 +3610,9 @@
       "topic": "i11重启与首启检查批"
     },
     {
+      "archive_time": null,
+      "build_time": "2026-09-28 +08:00",
+      "closed": true,
       "date": "2026-09-28",
       "dsh_close": false,
       "files": [
@@ -3278,8 +3671,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": true,
       "id": "R40",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-28",
@@ -3294,6 +3694,9 @@
       "topic": "未来观测推进设计批"
     },
     {
+      "archive_time": "2026-09-28 +08:00",
+      "build_time": "2026-09-28 +08:00",
+      "closed": true,
       "date": "2026-09-28",
       "dsh_close": true,
       "files": [
@@ -3343,8 +3746,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R41",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-28",
@@ -3359,6 +3769,9 @@
       "topic": "下一次观测实验批"
     },
     {
+      "archive_time": null,
+      "build_time": "2026-09-28 +08:00",
+      "closed": true,
       "date": "2026-09-28",
       "dsh_close": false,
       "files": [
@@ -3417,8 +3830,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": true,
       "id": "R42",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-28",
@@ -3433,6 +3853,9 @@
       "topic": "有线网络保全通道评估批"
     },
     {
+      "archive_time": "2026-09-28 +08:00",
+      "build_time": "2026-09-28 +08:00",
+      "closed": true,
       "date": "2026-09-28",
       "dsh_close": true,
       "files": [
@@ -3491,8 +3914,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R43",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-28",
@@ -3507,6 +3937,9 @@
       "topic": "五项前置闭合批"
     },
     {
+      "archive_time": "2026-09-28 +08:00",
+      "build_time": "2026-09-28 +08:00",
+      "closed": true,
       "date": "2026-09-28",
       "dsh_close": true,
       "files": [
@@ -3556,8 +3989,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R44",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-28",
@@ -3571,6 +4011,9 @@
       "topic": "预算回设计与新语义实现批"
     },
     {
+      "archive_time": "2026-09-28 +08:00",
+      "build_time": "2026-09-28 +08:00",
+      "closed": true,
       "date": "2026-09-28",
       "dsh_close": true,
       "files": [
@@ -3620,8 +4063,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R45",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-28",
@@ -3635,6 +4085,9 @@
       "topic": "新内核语义发射器与实占证明批"
     },
     {
+      "archive_time": "2026-09-28 +08:00",
+      "build_time": "2026-09-28 +08:00",
+      "closed": true,
       "date": "2026-09-28",
       "dsh_close": true,
       "files": [
@@ -3702,8 +4155,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R46",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-28",
@@ -3717,6 +4177,9 @@
       "topic": "实占测量方案与事件覆盖批"
     },
     {
+      "archive_time": "2026-09-28 +08:00",
+      "build_time": "2026-09-28 +08:00",
+      "closed": true,
       "date": "2026-09-28",
       "dsh_close": true,
       "files": [
@@ -3847,8 +4310,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R47",
+      "judge": "exempt",
       "ledger_terminal": "补注",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-28",
@@ -3910,6 +4380,9 @@
       "topic": "计量接口实现批"
     },
     {
+      "archive_time": "2026-10-01 +08:00",
+      "build_time": "2026-09-28 +08:00",
+      "closed": true,
       "date": "2026-09-28",
       "dsh_close": true,
       "files": [
@@ -3950,8 +4423,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R48",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 1,
+      "rework_p3": 0,
+      "rework_substantive": 1,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-09-28",
@@ -3995,6 +4475,9 @@
       "topic": "R5直面修复任务"
     },
     {
+      "archive_time": "2026-10-02 +08:00",
+      "build_time": "2026-10-01 +08:00",
+      "closed": true,
       "date": "2026-10-01",
       "dsh_close": true,
       "files": [
@@ -4062,8 +4545,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R49",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-10-01",
@@ -4092,6 +4582,9 @@
       "topic": "R5干净候选安装验收批"
     },
     {
+      "archive_time": "2026-10-03 +08:00",
+      "build_time": "2026-10-01 +08:00",
+      "closed": true,
       "date": "2026-10-01",
       "dsh_close": true,
       "files": [
@@ -4222,8 +4715,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R50",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-10-01",
@@ -4273,6 +4773,9 @@
       "topic": "系统清理批"
     },
     {
+      "archive_time": "2026-10-02 +08:00",
+      "build_time": "2026-10-01 +08:00",
+      "closed": true,
       "date": "2026-10-01",
       "dsh_close": true,
       "files": [
@@ -4349,8 +4852,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R51",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-10-01",
@@ -4381,6 +4891,9 @@
       "topic": "电池状态丢失排查批"
     },
     {
+      "archive_time": "2026-10-08 +08:00",
+      "build_time": "2026-10-03 +08:00",
+      "closed": true,
       "date": "2026-10-03",
       "dsh_close": true,
       "files": [
@@ -4457,8 +4970,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R52",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-10-03",
@@ -4480,6 +5000,9 @@
       "topic": "111内核启动与驱动栈验证批"
     },
     {
+      "archive_time": "2026-10-09 +08:00",
+      "build_time": "2026-10-08 +08:00",
+      "closed": false,
       "date": "2026-10-08",
       "dsh_close": true,
       "files": [
@@ -4619,8 +5142,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R53",
+      "judge": "not-yet",
       "ledger_terminal": "挂起",
+      "rework_hits": 1,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "挂起",
       "suspend": {
         "present": true,
         "reason": true,
@@ -4678,6 +5208,9 @@
       "topic": "发布验收U1U2执行批"
     },
     {
+      "archive_time": "2026-10-09 +08:00",
+      "build_time": "2026-10-09 +08:00",
+      "closed": true,
       "date": "2026-10-09",
       "dsh_close": true,
       "files": [
@@ -4772,8 +5305,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R54",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-10-09",
@@ -4788,6 +5328,9 @@
       "topic": "发布签署与tag批"
     },
     {
+      "archive_time": "2026-10-09 +08:00",
+      "build_time": "2026-10-09 +08:00",
+      "closed": true,
       "date": "2026-10-09",
       "dsh_close": true,
       "files": [
@@ -4891,8 +5434,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R55",
+      "judge": "exempt",
       "ledger_terminal": "领取",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-10-09",
@@ -4916,6 +5466,9 @@
       "topic": "项目架构整体梳理批"
     },
     {
+      "archive_time": "2026-10-09 +08:00",
+      "build_time": "2026-10-09 +08:00",
+      "closed": true,
       "date": "2026-10-09",
       "dsh_close": true,
       "files": [
@@ -4992,8 +5545,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R56",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-10-09",
@@ -5032,6 +5592,9 @@
       "topic": "文档梳理批"
     },
     {
+      "archive_time": "2026-11-06 +08:00",
+      "build_time": "2026-10-09 +08:00",
+      "closed": false,
       "date": "2026-10-09",
       "dsh_close": true,
       "files": [
@@ -5351,8 +5914,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R57",
+      "judge": "not-yet",
       "ledger_terminal": "挂起",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "挂起",
       "suspend": {
         "present": true,
         "reason": true,
@@ -5480,6 +6050,9 @@
       "topic": "Gentoo显卡驱动安装批"
     },
     {
+      "archive_time": "2026-10-13 +08:00",
+      "build_time": "2026-10-09 +08:00",
+      "closed": true,
       "date": "2026-10-09",
       "dsh_close": true,
       "files": [
@@ -5592,8 +6165,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R58",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 1,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-10-09",
@@ -5637,6 +6217,9 @@
       "topic": "fh2m初始modeset排查批"
     },
     {
+      "archive_time": "2026-10-13 +08:00",
+      "build_time": "2026-10-13 +08:00",
+      "closed": true,
       "date": "2026-10-13",
       "dsh_close": true,
       "files": [
@@ -5893,8 +6476,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R59",
+      "judge": "exempt",
       "ledger_terminal": "轮通过",
+      "rework_hits": 2,
+      "rework_p3": 0,
+      "rework_substantive": 2,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-10-13",
@@ -6022,6 +6612,9 @@
       "topic": "patch编号规范优化批"
     },
     {
+      "archive_time": "2026-10-19 +08:00",
+      "build_time": "2026-10-15 +08:00",
+      "closed": true,
       "date": "2026-10-15",
       "dsh_close": true,
       "files": [
@@ -6089,8 +6682,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R60",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-10-15",
@@ -6112,6 +6712,9 @@
       "topic": "许可发布政策变更批"
     },
     {
+      "archive_time": "2026-10-19 +08:00",
+      "build_time": "2026-10-19 +08:00",
+      "closed": true,
       "date": "2026-10-19",
       "dsh_close": true,
       "files": [
@@ -6152,8 +6755,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R61",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-10-19",
@@ -6174,6 +6784,9 @@
       "topic": "许可测试与待办旧账清理批"
     },
     {
+      "archive_time": "2026-10-19 +08:00",
+      "build_time": "2026-10-19 +08:00",
+      "closed": true,
       "date": "2026-10-19",
       "dsh_close": true,
       "files": [
@@ -6214,8 +6827,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R62",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-10-19",
@@ -6229,6 +6849,9 @@
       "topic": "快速件收口批"
     },
     {
+      "archive_time": "2026-10-20 +08:00",
+      "build_time": null,
+      "closed": false,
       "date": "2026-10-19",
       "dsh_close": true,
       "files": [
@@ -6296,8 +6919,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": false,
       "id": "R63",
+      "judge": "not-yet",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "待审查",
       "suspend": null,
       "timestamps": [
         "2026-10-19T16:27",
@@ -6316,6 +6946,9 @@
       "topic": "内核HDMI助手提示补丁批"
     },
     {
+      "archive_time": "2026-10-20 +08:00",
+      "build_time": "2026-10-20 +08:00",
+      "closed": true,
       "date": "2026-10-20",
       "dsh_close": true,
       "files": [
@@ -6383,8 +7016,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R64",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-10-20",
@@ -6400,6 +7040,9 @@
       "topic": "中速件收口批"
     },
     {
+      "archive_time": "2026-10-20 +08:00",
+      "build_time": "2026-10-20 +08:00",
+      "closed": true,
       "date": "2026-10-20",
       "dsh_close": true,
       "files": [
@@ -6494,8 +7137,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R65",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-10-20",
@@ -6528,6 +7178,9 @@
       "topic": "内核升级语义拉齐批"
     },
     {
+      "archive_time": "2026-10-20 +08:00",
+      "build_time": "2026-10-20 +08:00",
+      "closed": true,
       "date": "2026-10-20",
       "dsh_close": true,
       "files": [
@@ -6577,8 +7230,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R66",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-10-20",
@@ -6589,6 +7249,9 @@
       "topic": "矩阵门禁补强与音频策略收口批"
     },
     {
+      "archive_time": "2026-11-01 +08:00",
+      "build_time": "2026-10-20 +08:00",
+      "closed": false,
       "date": "2026-10-20",
       "dsh_close": true,
       "files": [
@@ -6836,8 +7499,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R67",
+      "judge": "not-yet",
       "ledger_terminal": "挂起",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "挂起",
       "suspend": {
         "present": true,
         "reason": true,
@@ -6892,6 +7562,9 @@
       "topic": "仓库四件收口批"
     },
     {
+      "archive_time": "2026-11-22 +08:00",
+      "build_time": "2026-10-20 +08:00",
+      "closed": false,
       "date": "2026-10-20",
       "dsh_close": true,
       "files": [
@@ -7130,8 +7803,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R68",
+      "judge": "not-yet",
       "ledger_terminal": "挂起",
+      "rework_hits": 1,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "挂起",
       "suspend": {
         "present": true,
         "reason": true,
@@ -7175,6 +7855,9 @@
       "topic": "P6.18内核全套覆盖批"
     },
     {
+      "archive_time": null,
+      "build_time": "2026-10-27 +08:00",
+      "closed": true,
       "date": "2026-10-27",
       "dsh_close": false,
       "files": [
@@ -7233,8 +7916,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": false,
+      "has_build_row": true,
       "id": "R69",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-10-27",
@@ -7245,6 +7935,9 @@
       "topic": "官方3.3.9.135新驱动研究批"
     },
     {
+      "archive_time": "2026-10-30 +08:00",
+      "build_time": "2026-10-30 +08:00",
+      "closed": true,
       "date": "2026-10-30",
       "dsh_close": true,
       "files": [
@@ -7339,8 +8032,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R70",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-10-30",
@@ -7361,6 +8061,9 @@
       "topic": "6.6内核hwinfo对照验证批"
     },
     {
+      "archive_time": "2026-11-02 +08:00",
+      "build_time": null,
+      "closed": false,
       "date": "2026-11-02",
       "dsh_close": true,
       "files": [
@@ -7419,8 +8122,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": false,
       "id": "R71",
+      "judge": "exempt",
       "ledger_terminal": "交付",
+      "rework_hits": 1,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-11-02T09:33",
@@ -7443,6 +8153,9 @@
       "topic": "6.12.113-fbdev-restore胶水批"
     },
     {
+      "archive_time": "2026-11-06 +08:00",
+      "build_time": "2026-11-06 +08:00",
+      "closed": true,
       "date": "2026-11-06",
       "dsh_close": true,
       "files": [
@@ -7528,8 +8241,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R72",
+      "judge": "exempt",
       "ledger_terminal": "闭合",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-11-06",
@@ -7551,6 +8271,9 @@
       "topic": "显卡驱动Wayland支持核查批"
     },
     {
+      "archive_time": "2026-11-25 +08:00",
+      "build_time": "2026-11-25 +08:00",
+      "closed": true,
       "date": "2026-11-25",
       "dsh_close": true,
       "files": [
@@ -7663,8 +8386,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R73",
+      "judge": "exempt",
       "ledger_terminal": "轮通过",
+      "rework_hits": 0,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-11-25",
@@ -7701,6 +8431,9 @@
       "topic": "pdp0除零Oops排查批"
     },
     {
+      "archive_time": "2026-12-08 +17:00",
+      "build_time": "2026-12-08 +08:00",
+      "closed": true,
       "date": "2026-12-08",
       "dsh_close": true,
       "files": [
@@ -7724,7 +8457,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 23411,
+          "bytes": 24454,
           "coverage": "absent",
           "path": "collab/R74-2026-12-08-auditable-rounds/report.md",
           "private_class": "long",
@@ -7741,8 +8474,15 @@
           "type": "md"
         }
       ],
+      "has_archive_row": true,
+      "has_build_row": true,
       "id": "R74",
-      "ledger_terminal": "闭合",
+      "judge": "consistent",
+      "ledger_terminal": "领取",
+      "rework_hits": 2,
+      "rework_p3": 0,
+      "rework_substantive": 0,
+      "status": "通过",
       "suspend": null,
       "timestamps": [
         "2026-12-08",
@@ -7772,11 +8512,12 @@
         "2026-12-08",
         "2026-12-08",
         "2026-12-08",
+        "2026-12-08",
         "2026-12-08"
       ],
       "topic": "auditable-rounds"
     }
   ],
-  "schema": "rounds-manifest/1",
+  "schema": "rounds-manifest/2",
   "source": "collab"
 }

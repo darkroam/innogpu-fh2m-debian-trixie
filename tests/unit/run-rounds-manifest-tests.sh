@@ -41,6 +41,8 @@ grep -Fq '"absent": "deliberately-kept-out"' <<<"$out" \
     && ! grep -Fq 'private ledger prose' <<<"$out" \
     && grep -Fq '"ledger_terminal": "闭合"' <<<"$out" \
     && grep -Fq '"dsh_close": true' <<<"$out" \
+    && grep -Fq '"schema": "rounds-manifest/2"' <<<"$out" \
+    && ! grep -Fq '终审收档' <<<"$out" \
     && ok=1
 mark "private_absent_no_prose" "$ok"
 
@@ -105,6 +107,32 @@ rc=$?
 ok=0
 [[ $rc -eq 3 ]] && grep -Fq 'AUDITOR-ERROR' "$WORK/fail.err" && ok=1
 mark "unreadable_root_rc3" "$ok"
+
+# t7: snapshot counts are recorded; the result cell is not.
+dir="$WORK/snapshot"
+mkdir -p "$dir/collab/R01-2026-12-08-topic"
+printf '%s\n' '| 轮次 | 日期 | 主题 | 状态 |' '|---|---|---|---|' '| R01 | 2026-12-08 | topic | 待审查 |' > "$dir/collab/INDEX.md"
+{
+    table_header
+    printf '%s\n' '| 2026-12-01 +08:00 | dsh | 领取 | 建轮 | 开始 | p |'
+    printf '%s\n' '| 2026-12-01 +08:00 | qoder | 初审 | x | 发回修正。P1 SECRET-SNAPSHOT | p |'
+    printf '%s\n' '| 2026-12-03 +08:00 | dsh | 终审 | 阶段收档 | 通过 | p |'
+    printf '%s\n' '| 2026-12-03 +08:00 | codex | 交付 | x | 交初审 | p |'
+} > "$dir/collab/R01-2026-12-08-topic/report.md"
+out="$(python3 "$TOOL" gen --root "$dir" --stdout)"
+ok=0
+grep -Fq '"judge": "not-yet"' <<<"$out" \
+    && grep -Fq '"status": "待审查"' <<<"$out" \
+    && grep -Fq '"closed": false' <<<"$out" \
+    && grep -Fq '"rework_hits": 1' <<<"$out" \
+    && grep -Fq '"rework_substantive": 1' <<<"$out" \
+    && grep -Fq '"rework_p3": 0' <<<"$out" \
+    && grep -Fq '"has_build_row": true' <<<"$out" \
+    && grep -Fq '"has_archive_row": true' <<<"$out" \
+    && grep -Fq '"build_time": "2026-12-01 +08:00"' <<<"$out" \
+    && ! grep -Fq 'SECRET-SNAPSHOT' <<<"$out" \
+    && ok=1
+mark "snapshot_fields_no_prose" "$ok"
 
 echo "tests_total=$((passed + failed)) tests_passed=$passed tests_failed=$failed"
 [[ $failed -eq 0 ]]

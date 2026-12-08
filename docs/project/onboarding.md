@@ -22,11 +22,12 @@ python3 tools/internal/audit-rounds.py check --all
 python3 tools/internal/audit-rounds.py check R74
 python3 tools/internal/audit-rounds.py verify-commit HEAD
 python3 tools/internal/audit-rounds.py report
+python3 tools/internal/audit-rounds.py report <commit>
 ```
 
 `check` 一行就是判定。退出码：0 是 consistent 或 not-yet，1 是 inconsistent，2 是 unknown，3 是工具故障。多轮时不取数字最大。
 `verify-commit` 哈希一致只说明该提交的字节和清单声称一致，不说明内容为真。信任根是提交者。没有 `collab/` 时必须看到「证据本体不在本地、内容不可核对」和 `content_verified=no`。`hashed=0` 是空转，不是内容已核。
-`report` 把度量打到标准输出。口径在 [round-lifecycle.md](round-lifecycle.md) 的阶段 5。谓词 v2，裁决词表 v1，生成器 commit 是运行时的 HEAD。挂起分母两套都列出，挂起不并进通过数。
+`report` 只读一个提交里的清单、记录和裁定表，不读活 `collab/`。没有 `collab/` 也能出数。同一提交跑两次必须逐字节相同。口径在 [round-lifecycle.md](round-lifecycle.md) 的阶段 5。谓词 v2，裁决词表 v1。挂起分母两套都列出，挂起不并进通过数。
 
 ## 判定依据在哪
 

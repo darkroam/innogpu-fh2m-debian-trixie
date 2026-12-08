@@ -12,12 +12,13 @@ Exit status: 0 = wrote the manifest, 3 = usage or unreadable input.
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import re
 import sys
 from pathlib import Path
 
-SCHEMA = "rounds-manifest/1"
+SCHEMA = "rounds-manifest/2"
 SHORT_PRIVATE = 4096
 ABSENT = (
     "pre-evidence-institution",
@@ -198,18 +199,69 @@ def round_record(root, collab, directory):
     }
 
 
+def auditor():
+    cached = getattr(auditor, "mod", None)
+    if cached is not None:
+        return cached
+    path = Path(__file__).with_name("audit-rounds.py")
+    spec = importlib.util.spec_from_file_location("audit_rounds_for_manifest", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    auditor.mod = mod
+    return mod
+
+
+def stamp_or_none(mod, row):
+    if not row or not mod.parse_stamp(row["time"]):
+        return None
+    return row["time"]
+
+
+def attach_snapshot(root, directory, record, index, records, rulings):
+    """Snapshot collab facts. judge comes from audit-rounds.judge_label only."""
+    mod = auditor()
+    rid = record["id"]
+    index_row = index.get(rid)
+    report = directory / "report.md"
+    rows = mod.pipe_rows(report.read_text(encoding="utf-8")) if report.is_file() else []
+    classes = [mod.verdict_class(row["result"]) for row in rows]
+    builds = [row for row in rows if mod.is_build_row(row)]
+    archives = [row for row in rows if mod.is_archive_row(row)]
+    status = index_row["status"] if index_row else None
+    record.update({
+        "status": status,
+        "closed": bool(status == "通过" and mod.is_passed(rows, status)),
+        "rework_hits": sum(item in {"hit", "substantive"} for item in classes),
+        "rework_substantive": sum(item == "substantive" for item in classes),
+        "rework_p3": sum(item == "p3" for item in classes),
+        "has_build_row": bool(builds),
+        "has_archive_row": bool(archives),
+        "judge": mod.judge_label(
+            root, rid, index_row, directory, {rid: record["files"]}, records, rulings,
+        ),
+        "build_time": stamp_or_none(mod, builds[0] if builds else None),
+        "archive_time": stamp_or_none(mod, archives[-1] if archives else None),
+    })
+
+
 def build(root):
     collab = root / "collab"
+    present = collab.is_dir() and not collab.is_symlink()
     rounds = []
-    if collab.is_dir() and not collab.is_symlink():
+    if present:
+        mod = auditor()
+        index = mod.parse_index(collab / "INDEX.md") if (collab / "INDEX.md").is_file() else {}
+        records = mod.load_tsv(root / "docs/project/round-records.tsv", "round_id")
+        rulings = mod.load_tsv(root / "docs/project/round-lifecycle-rulings.tsv", "round_id")
         for entry in sorted(collab.iterdir(), key=lambda item: item.name):
             if entry.is_dir() and not entry.is_symlink():
                 record = round_record(root, collab, entry)
                 if record:
+                    attach_snapshot(root, entry, record, index, records, rulings)
                     rounds.append(record)
     return {
         "schema": SCHEMA,
-        "source": "collab" if rounds or (collab.is_dir() and not collab.is_symlink()) else "collab-absent",
+        "source": "collab" if rounds or present else "collab-absent",
         "evidence": evidence_files(root),
         "rounds": rounds,
     }
@@ -233,7 +285,7 @@ def main(argv):
         if args.timestamp:
             document["generated_at"] = args.timestamp
         text = render(document)
-    except (OSError, UnicodeError) as exc:
+    except (OSError, UnicodeError, RuntimeError) as exc:
         return fail(str(exc))
     if args.stdout:
         sys.stdout.write(text)
