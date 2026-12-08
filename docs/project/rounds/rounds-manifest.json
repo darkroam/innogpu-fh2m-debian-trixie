@@ -4575,7 +4575,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 33945,
+          "bytes": 34227,
           "coverage": "absent",
           "path": "collab/R53-2026-10-08-发布验收U1U2执行批/report.md",
           "private_class": "long",
@@ -4611,12 +4611,12 @@
         }
       ],
       "id": "R53",
-      "ledger_terminal": "交付",
+      "ledger_terminal": "挂起",
       "suspend": {
-        "present": false,
-        "reason": false,
-        "resume": false,
-        "start": null
+        "present": true,
+        "reason": true,
+        "resume": true,
+        "start": "2026-10-20"
       },
       "timestamps": [
         "2026-10-08",
@@ -4663,7 +4663,8 @@
         "2026-10-20",
         "2026-10-20",
         "2026-10-20",
-        "2026-10-21T10:34"
+        "2026-10-21T10:34",
+        "2026-12-08T16:39"
       ],
       "topic": "发布验收U1U2执行批"
     },
@@ -6762,7 +6763,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 23400,
+          "bytes": 23671,
           "coverage": "absent",
           "path": "collab/R67-2026-10-20-仓库四件收口批/report.md",
           "private_class": "long",
@@ -6825,12 +6826,12 @@
         }
       ],
       "id": "R67",
-      "ledger_terminal": "交付",
+      "ledger_terminal": "挂起",
       "suspend": {
-        "present": false,
-        "reason": false,
-        "resume": false,
-        "start": null
+        "present": true,
+        "reason": true,
+        "resume": true,
+        "start": "2026-10-20"
       },
       "timestamps": [
         "2026-10-20",
@@ -6874,7 +6875,8 @@
         "2026-11-01",
         "2026-11-02",
         "2026-11-02T15:16",
-        "2026-11-02"
+        "2026-11-02",
+        "2026-12-08T16:39"
       ],
       "topic": "仓库四件收口批"
     },
@@ -7082,7 +7084,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 20411,
+          "bytes": 20672,
           "coverage": "absent",
           "path": "collab/R68-2026-10-20-P6.18内核全套覆盖批/report.md",
           "private_class": "long",
@@ -7118,12 +7120,12 @@
         }
       ],
       "id": "R68",
-      "ledger_terminal": "交付",
+      "ledger_terminal": "挂起",
       "suspend": {
-        "present": false,
-        "reason": false,
-        "resume": false,
-        "start": null
+        "present": true,
+        "reason": true,
+        "resume": true,
+        "start": "2026-10-21"
       },
       "timestamps": [
         "2026-10-20",
@@ -7156,7 +7158,8 @@
         "2026-11-22",
         "2026-11-22T12:10",
         "2026-11-22T13:23",
-        "2026-11-22"
+        "2026-11-22",
+        "2026-12-08T16:39"
       ],
       "topic": "P6.18内核全套覆盖批"
     },
