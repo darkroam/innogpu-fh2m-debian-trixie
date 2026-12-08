@@ -7673,7 +7673,7 @@
     },
     {
       "date": "2026-12-08",
-      "dsh_close": false,
+      "dsh_close": true,
       "files": [
         {
           "absent": "deliberately-kept-out",
@@ -7686,16 +7686,16 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 3449,
+          "bytes": 5748,
           "coverage": "absent",
           "path": "collab/R74-2026-12-08-auditable-rounds/qoder-review-spec.md",
-          "private_class": "short",
+          "private_class": "long",
           "sha256": null,
           "type": "md"
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 4515,
+          "bytes": 6519,
           "coverage": "absent",
           "path": "collab/R74-2026-12-08-auditable-rounds/report.md",
           "private_class": "long",
@@ -7721,7 +7721,9 @@
         "2026-12-08T14:10",
         "2026-12-08T14:05",
         "2026-12-08",
-        "2026-12-08T14:50"
+        "2026-12-08T14:50",
+        "2026-12-08T15:00",
+        "2026-12-08"
       ],
       "topic": "auditable-rounds"
     }
