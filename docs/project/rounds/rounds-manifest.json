@@ -155,7 +155,7 @@
     },
     {
       "date": "2026-09-02",
-      "dsh_close": false,
+      "dsh_close": true,
       "files": [
         {
           "absent": "deliberately-kept-out",
@@ -168,7 +168,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 11464,
+          "bytes": 11668,
           "coverage": "absent",
           "path": "collab/R05-2026-09-02-suspend-resume真机A-B验收/report.md",
           "private_class": "long",
@@ -186,9 +186,11 @@
         }
       ],
       "id": "R05",
-      "ledger_terminal": null,
+      "ledger_terminal": "轮通过",
       "suspend": null,
-      "timestamps": [],
+      "timestamps": [
+        "2026-12-08T16:37"
+      ],
       "topic": "suspend-resume真机A-B验收"
     },
     {
@@ -206,7 +208,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 25245,
+          "bytes": 25449,
           "coverage": "absent",
           "path": "collab/R06-2026-09-02-suspend-resume严格定位A-B/report.md",
           "private_class": "long",
@@ -231,7 +233,7 @@
     },
     {
       "date": "2026-09-02",
-      "dsh_close": false,
+      "dsh_close": true,
       "files": [
         {
           "absent": "deliberately-kept-out",
@@ -244,7 +246,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 8070,
+          "bytes": 8274,
           "coverage": "absent",
           "path": "collab/R07-2026-09-02-suspend-resume观测与触发设计/report.md",
           "private_class": "long",
@@ -262,14 +264,16 @@
         }
       ],
       "id": "R07",
-      "ledger_terminal": null,
+      "ledger_terminal": "轮通过",
       "suspend": null,
-      "timestamps": [],
+      "timestamps": [
+        "2026-12-08T16:37"
+      ],
       "topic": "suspend-resume观测与触发设计"
     },
     {
       "date": "2026-09-02",
-      "dsh_close": false,
+      "dsh_close": true,
       "files": [
         {
           "absent": "deliberately-kept-out",
@@ -282,7 +286,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 8115,
+          "bytes": 8319,
           "coverage": "absent",
           "path": "collab/R08-2026-09-02-suspend-resume-primaryFB与DPU观测/report.md",
           "private_class": "long",
@@ -300,14 +304,16 @@
         }
       ],
       "id": "R08",
-      "ledger_terminal": null,
+      "ledger_terminal": "轮通过",
       "suspend": null,
-      "timestamps": [],
+      "timestamps": [
+        "2026-12-08T16:37"
+      ],
       "topic": "suspend-resume-primaryFB与DPU观测"
     },
     {
       "date": "2026-09-02",
-      "dsh_close": false,
+      "dsh_close": true,
       "files": [
         {
           "absent": "deliberately-kept-out",
@@ -320,7 +326,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 9862,
+          "bytes": 10066,
           "coverage": "absent",
           "path": "collab/R09-2026-09-02-suspend-resume单次s2idle复现/report.md",
           "private_class": "long",
@@ -338,9 +344,11 @@
         }
       ],
       "id": "R09",
-      "ledger_terminal": null,
+      "ledger_terminal": "轮通过",
       "suspend": null,
-      "timestamps": [],
+      "timestamps": [
+        "2026-12-08T16:37"
+      ],
       "topic": "suspend-resume单次s2idle复现"
     },
     {
@@ -358,7 +366,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 23793,
+          "bytes": 23997,
           "coverage": "absent",
           "path": "collab/R10-2026-09-02-suspend-resume彻底修复验收/report.md",
           "private_class": "long",
@@ -383,7 +391,7 @@
     },
     {
       "date": "2026-09-02",
-      "dsh_close": false,
+      "dsh_close": true,
       "files": [
         {
           "absent": "deliberately-kept-out",
@@ -396,7 +404,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 15321,
+          "bytes": 15525,
           "coverage": "absent",
           "path": "collab/R11-2026-09-02-patch-026生命周期同步修复/report.md",
           "private_class": "long",
@@ -414,14 +422,16 @@
         }
       ],
       "id": "R11",
-      "ledger_terminal": null,
+      "ledger_terminal": "轮通过",
       "suspend": null,
-      "timestamps": [],
+      "timestamps": [
+        "2026-12-08T16:37"
+      ],
       "topic": "patch-026生命周期同步修复"
     },
     {
       "date": "2026-09-03",
-      "dsh_close": false,
+      "dsh_close": true,
       "files": [
         {
           "absent": "deliberately-kept-out",
@@ -443,7 +453,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 17172,
+          "bytes": 17376,
           "coverage": "absent",
           "path": "collab/R12-2026-09-03-patch-027温度work延后/report.md",
           "private_class": "long",
@@ -461,14 +471,16 @@
         }
       ],
       "id": "R12",
-      "ledger_terminal": null,
+      "ledger_terminal": "轮通过",
       "suspend": null,
-      "timestamps": [],
+      "timestamps": [
+        "2026-12-08T16:37"
+      ],
       "topic": "patch-027温度work延后"
     },
     {
       "date": "2026-09-03",
-      "dsh_close": false,
+      "dsh_close": true,
       "files": [
         {
           "absent": "deliberately-kept-out",
@@ -490,7 +502,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 34288,
+          "bytes": 34492,
           "coverage": "absent",
           "path": "collab/R13-2026-09-03-suspend-resume显示恢复背光专项/report.md",
           "private_class": "long",
@@ -508,9 +520,11 @@
         }
       ],
       "id": "R13",
-      "ledger_terminal": null,
+      "ledger_terminal": "轮通过",
       "suspend": null,
-      "timestamps": [],
+      "timestamps": [
+        "2026-12-08T16:37"
+      ],
       "topic": "suspend-resume显示恢复背光专项"
     },
     {
@@ -537,7 +551,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 10392,
+          "bytes": 10596,
           "coverage": "absent",
           "path": "collab/R14-2026-09-03-suspend-resume正式验收矩阵/report.md",
           "private_class": "long",
@@ -640,7 +654,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 721463,
+          "bytes": 721667,
           "coverage": "absent",
           "path": "collab/R16-2026-09-03-基座更新迭代评估/report.md",
           "private_class": "long",
@@ -975,7 +989,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 30375,
+          "bytes": 30579,
           "coverage": "absent",
           "path": "collab/R17-2026-09-19-文档优化迭代/report.md",
           "private_class": "long",
@@ -1241,7 +1255,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 973,
+          "bytes": 1177,
           "coverage": "absent",
           "path": "collab/R19-2026-09-21-文档工具适配/report.md",
           "private_class": "short",
