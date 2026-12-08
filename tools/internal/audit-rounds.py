@@ -360,6 +360,13 @@ def judge(root, rid, index_row, directory, manifest, records, rulings):
         emit("NONCONFORMING", rid, reason=reason, ruling=ruling_for(rulings, rid, reason),
              source="evidence", line=last["line"] if last else index_line)
         return "nonconforming"
+    # Vacuous truth guard: a closed round with a record must carry at least
+    # one evidence item (or an allowed absent word). An empty list is "not
+    # checked", never "all passed".
+    if not listed:
+        emit("UNKNOWN", rid, reason="no-evidence-items", source="evidence",
+             line=last["line"] if last else index_line)
+        return "unknown"
     if not has_dsh_close(rows):
         emit("INCONSISTENT", rid, source="dsh-close", line=last["line"])
         return "inconsistent"

@@ -77,12 +77,31 @@ git -C "$dir" init -q
 git -C "$dir" -c user.email=t@example.com -c user.name=t add collab
 sha="$(git -C "$dir" -c user.email=t@example.com -c user.name=t commit -q -m fixture && git -C "$dir" rev-parse HEAD)"
 ledger "$dir" "| 2026-12-08T14:10+0800 | dsh | 闭合 | x | 终审收档 | $sha |"
-mkdir -p "$dir/docs/project"
+mkdir -p "$dir/docs/project/rounds"
 printf '%s\n' $'round_id\tarchive_commit' "R01	$sha" > "$dir/docs/project/round-records.tsv"
+printf '%s\n' '{"rounds":[{"id":"R01","files":[{"path":"collab/R01-2026-12-08-topic/request.md","bytes":10,"type":"md","sha256":null,"absent":null}]}]}' \
+    > "$dir/docs/project/rounds/rounds-manifest.json"
 rc="$(run_check "$dir")"
 ok=0
 [[ $rc -eq 0 ]] && grep -Fq 'ROUND-CONSISTENT R01 source=archive-commit' "$dir.out" && ok=1
 mark "dual_role_consistent" "$ok"
+
+# 4b. closed round with a record but an empty evidence list: unknown, not
+# consistent (vacuous truth must not pass).
+dir="$WORK/vacuous"
+index_of "$dir" '| R01 | 2026-12-08 | topic | 通过 |'
+git -C "$dir" init -q
+git -C "$dir" -c user.email=t@example.com -c user.name=t add collab
+sha="$(git -C "$dir" -c user.email=t@example.com -c user.name=t commit -q -m fixture && git -C "$dir" rev-parse HEAD)"
+ledger "$dir" "| 2026-12-08T14:10+0800 | dsh | 闭合 | x | 终审收档 | $sha |"
+mkdir -p "$dir/docs/project/rounds"
+printf '%s\n' $'round_id\tarchive_commit' "R01	$sha" > "$dir/docs/project/round-records.tsv"
+printf '%s\n' '{"rounds":[{"id":"R01","files":[]}]}' \
+    > "$dir/docs/project/rounds/rounds-manifest.json"
+rc="$(run_check "$dir")"
+ok=0
+[[ $rc -eq 2 ]] && grep -Fq 'ROUND-UNKNOWN R01' "$dir.out" && grep -Fq 'reason=no-evidence-items' "$dir.out" && ok=1
+mark "vacuous_evidence_unknown" "$ok"
 
 # 5. closed before the evidence institution: nonconforming, not unknown.
 dir="$WORK/historical"
