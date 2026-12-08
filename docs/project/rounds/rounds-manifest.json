@@ -7703,7 +7703,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 7678,
+          "bytes": 9877,
           "coverage": "absent",
           "path": "collab/R74-2026-12-08-auditable-rounds/qoder-review-spec.md",
           "private_class": "long",
@@ -7712,7 +7712,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 10621,
+          "bytes": 11698,
           "coverage": "absent",
           "path": "collab/R74-2026-12-08-auditable-rounds/report.md",
           "private_class": "long",
@@ -7744,7 +7744,8 @@
         "2026-12-08T16:20",
         "2026-12-08T15:53",
         "2026-12-08",
-        "2026-12-08"
+        "2026-12-08",
+        "2026-12-08T16:42"
       ],
       "topic": "auditable-rounds"
     }
