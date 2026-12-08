@@ -16,7 +16,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 21051,
+          "bytes": 21226,
           "coverage": "absent",
           "path": "collab/R01-2026-08-31-文档梳理/report.md",
           "private_class": "long",
@@ -41,7 +41,7 @@
     },
     {
       "date": "2026-09-02",
-      "dsh_close": false,
+      "dsh_close": true,
       "files": [
         {
           "absent": "deliberately-kept-out",
@@ -54,7 +54,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 8342,
+          "bytes": 8517,
           "coverage": "absent",
           "path": "collab/R02-2026-09-02-suspend-resume缺陷修复/report.md",
           "private_class": "long",
@@ -72,14 +72,16 @@
         }
       ],
       "id": "R02",
-      "ledger_terminal": null,
+      "ledger_terminal": "轮通过",
       "suspend": null,
-      "timestamps": [],
+      "timestamps": [
+        "2026-12-08T16:57"
+      ],
       "topic": "suspend-resume缺陷修复"
     },
     {
       "date": "2026-09-02",
-      "dsh_close": false,
+      "dsh_close": true,
       "files": [
         {
           "absent": "deliberately-kept-out",
@@ -92,7 +94,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 8687,
+          "bytes": 8862,
           "coverage": "absent",
           "path": "collab/R03-2026-09-02-suspend-resume真机验收/report.md",
           "private_class": "long",
@@ -110,14 +112,16 @@
         }
       ],
       "id": "R03",
-      "ledger_terminal": null,
+      "ledger_terminal": "轮通过",
       "suspend": null,
-      "timestamps": [],
+      "timestamps": [
+        "2026-12-08T16:57"
+      ],
       "topic": "suspend-resume真机验收"
     },
     {
       "date": "2026-09-02",
-      "dsh_close": false,
+      "dsh_close": true,
       "files": [
         {
           "absent": "deliberately-kept-out",
@@ -130,7 +134,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 8103,
+          "bytes": 8278,
           "coverage": "absent",
           "path": "collab/R04-2026-09-02-suspend-resume显示恢复研究/report.md",
           "private_class": "long",
@@ -148,9 +152,11 @@
         }
       ],
       "id": "R04",
-      "ledger_terminal": null,
+      "ledger_terminal": "轮通过",
       "suspend": null,
-      "timestamps": [],
+      "timestamps": [
+        "2026-12-08T16:57"
+      ],
       "topic": "suspend-resume显示恢复研究"
     },
     {
@@ -168,7 +174,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 11668,
+          "bytes": 11639,
           "coverage": "absent",
           "path": "collab/R05-2026-09-02-suspend-resume真机A-B验收/report.md",
           "private_class": "long",
@@ -208,7 +214,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 25449,
+          "bytes": 25420,
           "coverage": "absent",
           "path": "collab/R06-2026-09-02-suspend-resume严格定位A-B/report.md",
           "private_class": "long",
@@ -246,7 +252,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 8274,
+          "bytes": 8245,
           "coverage": "absent",
           "path": "collab/R07-2026-09-02-suspend-resume观测与触发设计/report.md",
           "private_class": "long",
@@ -286,7 +292,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 8319,
+          "bytes": 8290,
           "coverage": "absent",
           "path": "collab/R08-2026-09-02-suspend-resume-primaryFB与DPU观测/report.md",
           "private_class": "long",
@@ -326,7 +332,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 10066,
+          "bytes": 10037,
           "coverage": "absent",
           "path": "collab/R09-2026-09-02-suspend-resume单次s2idle复现/report.md",
           "private_class": "long",
@@ -366,7 +372,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 23997,
+          "bytes": 23968,
           "coverage": "absent",
           "path": "collab/R10-2026-09-02-suspend-resume彻底修复验收/report.md",
           "private_class": "long",
@@ -404,7 +410,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 15525,
+          "bytes": 15496,
           "coverage": "absent",
           "path": "collab/R11-2026-09-02-patch-026生命周期同步修复/report.md",
           "private_class": "long",
@@ -453,7 +459,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 17376,
+          "bytes": 17347,
           "coverage": "absent",
           "path": "collab/R12-2026-09-03-patch-027温度work延后/report.md",
           "private_class": "long",
@@ -502,7 +508,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 34492,
+          "bytes": 34463,
           "coverage": "absent",
           "path": "collab/R13-2026-09-03-suspend-resume显示恢复背光专项/report.md",
           "private_class": "long",
@@ -551,7 +557,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 10596,
+          "bytes": 10567,
           "coverage": "absent",
           "path": "collab/R14-2026-09-03-suspend-resume正式验收矩阵/report.md",
           "private_class": "long",
@@ -576,7 +582,7 @@
     },
     {
       "date": "2026-09-03",
-      "dsh_close": false,
+      "dsh_close": true,
       "files": [
         {
           "absent": "deliberately-kept-out",
@@ -598,7 +604,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 5022,
+          "bytes": 5197,
           "coverage": "absent",
           "path": "collab/R15-2026-09-03-boot报错归因分析/report.md",
           "private_class": "long",
@@ -616,9 +622,11 @@
         }
       ],
       "id": "R15",
-      "ledger_terminal": null,
+      "ledger_terminal": "轮通过",
       "suspend": null,
-      "timestamps": [],
+      "timestamps": [
+        "2026-12-08T16:57"
+      ],
       "topic": "boot报错归因分析"
     },
     {
@@ -654,7 +662,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 721667,
+          "bytes": 721638,
           "coverage": "absent",
           "path": "collab/R16-2026-09-03-基座更新迭代评估/report.md",
           "private_class": "long",
@@ -989,7 +997,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 30579,
+          "bytes": 30550,
           "coverage": "absent",
           "path": "collab/R17-2026-09-19-文档优化迭代/report.md",
           "private_class": "long",
@@ -1180,7 +1188,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 15497,
+          "bytes": 15583,
           "coverage": "absent",
           "path": "collab/R18-2026-09-20-文档优化迭代二/report.md",
           "private_class": "long",
@@ -1255,7 +1263,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 1177,
+          "bytes": 1148,
           "coverage": "absent",
           "path": "collab/R19-2026-09-21-文档工具适配/report.md",
           "private_class": "short",
@@ -3813,7 +3821,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 21773,
+          "bytes": 21889,
           "coverage": "absent",
           "path": "collab/R47-2026-09-28-计量接口实现批/report.md",
           "private_class": "long",
@@ -3840,7 +3848,7 @@
         }
       ],
       "id": "R47",
-      "ledger_terminal": "闭合",
+      "ledger_terminal": "补注",
       "suspend": null,
       "timestamps": [
         "2026-09-28",
@@ -3896,7 +3904,8 @@
         "2026-09-30",
         "2026-09-28",
         "2026-09-28",
-        "2026-10-01"
+        "2026-10-01",
+        "2026-12-08T16:57"
       ],
       "topic": "计量接口实现批"
     },
@@ -4856,7 +4865,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 14927,
+          "bytes": 15096,
           "coverage": "absent",
           "path": "collab/R55-2026-10-09-项目架构整体梳理批/report.md",
           "private_class": "long",
@@ -5226,7 +5235,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 60934,
+          "bytes": 61157,
           "coverage": "absent",
           "path": "collab/R57-2026-10-09-Gentoo显卡驱动安装批/report.md",
           "private_class": "long",
@@ -5343,12 +5352,12 @@
         }
       ],
       "id": "R57",
-      "ledger_terminal": "交付",
+      "ledger_terminal": "挂起",
       "suspend": {
-        "present": false,
-        "reason": false,
-        "resume": false,
-        "start": null
+        "present": true,
+        "reason": true,
+        "resume": true,
+        "start": "2026-10-20"
       },
       "timestamps": [
         "2026-10-09",
@@ -5465,7 +5474,8 @@
         "2026-11-06",
         "2026-11-06",
         "2026-11-06T18:10",
-        "2026-11-06"
+        "2026-11-06",
+        "2026-12-08T16:57"
       ],
       "topic": "Gentoo显卡驱动安装批"
     },
@@ -5848,7 +5858,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 61206,
+          "bytes": 61287,
           "coverage": "absent",
           "path": "collab/R59-2026-10-13-patch编号规范优化批/report.md",
           "private_class": "long",
@@ -5884,7 +5894,7 @@
         }
       ],
       "id": "R59",
-      "ledger_terminal": "交付",
+      "ledger_terminal": "轮通过",
       "suspend": null,
       "timestamps": [
         "2026-10-13",
@@ -6006,7 +6016,8 @@
         "2026-10-15T17:03",
         "2026-10-15T17:03",
         "2026-10-15T17:03",
-        "2026-10-19"
+        "2026-10-19",
+        "2026-12-08T16:57"
       ],
       "topic": "patch编号规范优化批"
     },
@@ -7617,7 +7628,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 24034,
+          "bytes": 24114,
           "coverage": "absent",
           "path": "collab/R73-2026-11-25-pdp0除零Oops排查批/report.md",
           "private_class": "long",
@@ -7653,7 +7664,7 @@
         }
       ],
       "id": "R73",
-      "ledger_terminal": "交付",
+      "ledger_terminal": "轮通过",
       "suspend": null,
       "timestamps": [
         "2026-11-25",
@@ -7684,7 +7695,8 @@
         "2026-11-26",
         "2026-11-26T10:20",
         "2026-11-26T09:16",
-        "2026-11-26"
+        "2026-11-26",
+        "2026-12-08T16:57"
       ],
       "topic": "pdp0除零Oops排查批"
     },
@@ -7712,7 +7724,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 12214,
+          "bytes": 12985,
           "coverage": "absent",
           "path": "collab/R74-2026-12-08-auditable-rounds/report.md",
           "private_class": "long",
@@ -7746,6 +7758,7 @@
         "2026-12-08",
         "2026-12-08",
         "2026-12-08T16:42",
+        "2026-12-08",
         "2026-12-08"
       ],
       "topic": "auditable-rounds"
