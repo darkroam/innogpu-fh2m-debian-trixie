@@ -625,8 +625,28 @@ def verify_commit(root, target):
         for item_path, check in problems:
             print("manifest_structure=FAIL path=%s check=%s" % (item_path, check))
         print("manifest_structure=PASS" if not problems else "manifest_structure=FAIL")
+        # Existence for entries a clone can check: tracked paths via the
+        # commit tree; collab/ is private and counts as skipped, never as
+        # silently verified.
+        checked = 0
+        skipped = 0
+        missing = []
+        for entry in iter_files(document, round_id):
+            if not isinstance(entry, dict):
+                continue
+            path = entry.get("path") or "manifest"
+            if path == "collab" or path.startswith("collab/"):
+                skipped += 1
+                continue
+            if blob_at(root, commit, path) is not None:
+                checked += 1
+            else:
+                missing.append(path)
+        for path in missing:
+            print("EVIDENCE-MISSING path=%s" % path)
+        print("checked=%d skipped=%d" % (checked, skipped))
         print("content_verified=no")
-        return 1 if problems else 0
+        return 1 if (problems or missing) else 0
     problems, schema_state = structure_problems(document, round_id)
     if schema_state.startswith("unknown"):
         print("manifest_schema=unknown version=%s" % schema_state.split(":", 1)[-1])
@@ -648,15 +668,33 @@ def verify_commit(root, target):
             return live.read_bytes()
         return None
 
+    entries = list(iter_files(document, round_id))
     try:
-        hashed, mismatches = hash_mismatches(list(iter_files(document, round_id)), read_blob)
+        hashed, mismatches = hash_mismatches(entries, read_blob)
     except (OSError, RuntimeError) as exc:
         return fail(str(exc))
-    print("verify-commit mode=local commit=%s hashed=%d mismatches=%d" % (
-        commit, hashed, len(mismatches)))
+    # Existence check for entries without a content hash: a recorded path
+    # must resolve to a real file (commit blob, or the live work area for
+    # collab/). Zero checked items must never mean "all passed".
+    checked = hashed
+    missing = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        if entry.get("sha256"):
+            continue  # already hash-checked above
+        path = entry.get("path") or "manifest"
+        if read_blob(path) is None:
+            missing.append(path)
+        else:
+            checked += 1
+    print("verify-commit mode=local commit=%s hashed=%d checked=%d skipped=0 mismatches=%d missing=%d" % (
+        commit, hashed, checked, len(mismatches), len(missing)))
     for item_path, claimed, measured in mismatches:
         print("HASH-MISMATCH path=%s claimed=%s measured=%s" % (item_path, claimed, measured))
-    return 1 if mismatches else 0
+    for path in missing:
+        print("EVIDENCE-MISSING path=%s" % path)
+    return 1 if (mismatches or missing) else 0
 
 
 VERDICT_WORDS = ("发回修正", "需修改", "有条件通过", "返工", "未通过", "不通过")

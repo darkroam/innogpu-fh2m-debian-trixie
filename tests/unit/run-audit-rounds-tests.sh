@@ -449,5 +449,54 @@ cmp -s "$old.out" "$old.again" \
     && ok=1
 mark "report_old_schema_stable" "$ok"
 
+# 25. an entry without a content hash must still exist: recorded path
+# pointing at a nonexistent file fails (vacuous check is not allowed).
+dir="$WORK/exist-missing"
+index_of "$dir" '| R01 | 2026-12-08 | topic | 通过 |'
+ledger "$dir" "| 2026-12-08T14:10+0800 | dsh | 闭合 | x | 终审收档 | P |"
+git -C "$dir" init -q
+git -C "$dir" -c user.email=t@example.com -c user.name=t add collab
+git -C "$dir" -c user.email=t@example.com -c user.name=t commit -q -m fixture
+mkdir -p "$dir/docs/project/rounds"
+python3 "$ROOT/tools/internal/rounds-manifest.py" gen --root "$dir" >/dev/null 2>&1
+python3 - "$dir/docs/project/rounds/rounds-manifest.json" << 'PY'
+import json, sys
+p = sys.argv[1]
+d = json.load(open(p))
+for item in d.get("rounds", []):
+    if item.get("id") == "R01":
+        item["files"] = [{"path": "collab/R01-2026-12-08-topic/gone.md", "bytes": 1,
+                          "type": "md", "sha256": None, "absent": None}]
+json.dump(d, open(p, "w"), ensure_ascii=False)
+PY
+git -C "$dir" -c user.email=t@example.com -c user.name=t add docs
+git -C "$dir" -c user.email=t@example.com -c user.name=t commit -q -m manifest
+sha="$(git -C "$dir" rev-parse HEAD)"
+printf '%s\n' $'round_id\tarchive_commit' "R01\t$sha" > "$dir/docs/project/round-records.tsv"
+python3 "$TOOL" verify-commit R01 --root "$dir" >"$dir.out" 2>"$dir.err"
+rc=$?
+ok=0
+[[ $rc -eq 1 ]] && grep -Fq 'EVIDENCE-MISSING path=collab/R01-2026-12-08-topic/gone.md' "$dir.out" && ok=1
+mark "existence_missing_fails" "$ok"
+
+# 26. the real generated manifest passes and every non-hash entry is counted.
+dir="$WORK/exist-ok"
+index_of "$dir" '| R01 | 2026-12-08 | topic | 通过 |'
+ledger "$dir" "| 2026-12-08T14:10+0800 | dsh | 闭合 | x | 终审收档 | P |"
+git -C "$dir" init -q
+git -C "$dir" -c user.email=t@example.com -c user.name=t add collab
+git -C "$dir" -c user.email=t@example.com -c user.name=t commit -q -m fixture
+mkdir -p "$dir/docs/project/rounds"
+python3 "$ROOT/tools/internal/rounds-manifest.py" gen --root "$dir" >/dev/null 2>&1
+git -C "$dir" -c user.email=t@example.com -c user.name=t add docs
+git -C "$dir" -c user.email=t@example.com -c user.name=t commit -q -m manifest
+sha="$(git -C "$dir" rev-parse HEAD)"
+printf '%s\n' $'round_id\tarchive_commit' "R01\t$sha" > "$dir/docs/project/round-records.tsv"
+python3 "$TOOL" verify-commit R01 --root "$dir" >"$dir.out" 2>"$dir.err"
+rc=$?
+ok=0
+[[ $rc -eq 0 ]] && grep -Eq 'checked=[1-9][0-9]* skipped=0' "$dir.out" && ok=1
+mark "existence_ok_counted" "$ok"
+
 echo "tests_total=$((passed + failed)) tests_passed=$passed tests_failed=$failed"
 [[ $failed -eq 0 ]]
