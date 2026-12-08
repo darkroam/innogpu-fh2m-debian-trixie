@@ -1,5 +1,7 @@
 # innogpu-fh2m-debian-trixie
 
+> **新 agent / 新贡献者先读 [AGENTS.md](AGENTS.md) 与 [onboarding.md](docs/project/onboarding.md)**：轮次判定与审计命令的入口。
+
 让 Innosilicon **Fantasy II-M（FH2M，风华2号-M）** GPU 在 **Debian Trixie (13)** 与 **Gentoo** 上稳定可用、
 能力可知、可维护可演进的适配与验证项目：内核驱动、显示输出、硬件 GL、音频与全套验收证据。
 本项目自有工作采用 GPL-3.0-or-later；fork 上游 MIT 内容与导入源码/厂商载荷按各自声明处理，

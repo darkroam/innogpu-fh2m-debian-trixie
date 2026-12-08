@@ -135,6 +135,7 @@
       ".gitattributes": "GPL-3.0-or-later",
       ".gitignore": "MIT",
       "README.md": "MIT",
+      "AGENTS.md": "GPL-3.0-or-later",
       "patches/024-suspend-resume.patch": "MIT OR GPL-2.0-only",
       "patches/025-suspend-resume-display.patch": "MIT OR GPL-2.0-only",
       "patches/026-suspend-resume-dvfs-lifecycle.patch": "MIT OR GPL-2.0-only",

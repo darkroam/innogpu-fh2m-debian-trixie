@@ -2,6 +2,7 @@
 .gitattributes
 .github/workflows/ci.yml
 .gitignore
+AGENTS.md
 LICENSE
 LICENSES/BSD-3-Clause.txt
 LICENSES/GPL-2.0-only.txt

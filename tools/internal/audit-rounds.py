@@ -833,6 +833,7 @@ def report_rounds(root, rev):
     print("evidence_missing=%d" % labels.count("exempt"))
     print("closed=%d" % closed)
     print("index_passed=%d" % index_passed)
+    print("closed_note=closed counts INDEX-passed rounds whose ledger carries a round-level pass word; index_passed counts INDEX status only. The difference is exempt rounds whose ledger lacks that word (evidence-face exemption does not supply it), e.g. R71. closed never counts suspended.")
     print("passed=%d" % passed)
     print("passed_note=consistent only; exempt and suspended are not folded into passed")
     print("judge_consistent=%d judge_exempt=%d judge_not_yet=%d judge_unknown=%d judge_inconsistent=%d judge_nonconforming=%d" % (
