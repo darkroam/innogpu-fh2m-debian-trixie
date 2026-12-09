@@ -8577,7 +8577,7 @@
         },
         {
           "absent": "deliberately-kept-out",
-          "bytes": 8747,
+          "bytes": 9629,
           "coverage": "absent",
           "path": "collab/R75-2026-12-09-round-open-close-checklist/report.md",
           "private_class": "long",
@@ -8613,6 +8613,8 @@
         "2026-12-09T23:24",
         "2026-12-09",
         "2026-12-09T23:50",
+        "2026-12-10",
+        "2026-12-10",
         "2026-12-10",
         "2026-12-09",
         "2026-12-09",
