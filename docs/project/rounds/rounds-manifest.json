@@ -8522,6 +8522,106 @@
         "2026-12-08"
       ],
       "topic": "auditable-rounds"
+    },
+    {
+      "archive_time": "2026-12-09 +08:00",
+      "build_time": "2026-12-09 +08:00",
+      "closed": true,
+      "date": "2026-12-09",
+      "dsh_close": true,
+      "files": [
+        {
+          "absent": "deliberately-kept-out",
+          "bytes": 9942,
+          "coverage": "absent",
+          "path": "collab/R75-2026-12-09-round-open-close-checklist/codex-report.md",
+          "private_class": "long",
+          "sha256": null,
+          "type": "md"
+        },
+        {
+          "absent": "deliberately-kept-out",
+          "bytes": 5866,
+          "coverage": "absent",
+          "path": "collab/R75-2026-12-09-round-open-close-checklist/dsh-rulings.md",
+          "private_class": "long",
+          "sha256": null,
+          "type": "md"
+        },
+        {
+          "absent": "deliberately-kept-out",
+          "bytes": 1390,
+          "coverage": "absent",
+          "path": "collab/R75-2026-12-09-round-open-close-checklist/qoder-notes-r1.md",
+          "private_class": "short",
+          "sha256": null,
+          "type": "md"
+        },
+        {
+          "absent": "deliberately-kept-out",
+          "bytes": 2405,
+          "coverage": "absent",
+          "path": "collab/R75-2026-12-09-round-open-close-checklist/qoder-notes-s2.md",
+          "private_class": "short",
+          "sha256": null,
+          "type": "md"
+        },
+        {
+          "absent": "deliberately-kept-out",
+          "bytes": 2720,
+          "coverage": "absent",
+          "path": "collab/R75-2026-12-09-round-open-close-checklist/qoder-notes.md",
+          "private_class": "short",
+          "sha256": null,
+          "type": "md"
+        },
+        {
+          "absent": "deliberately-kept-out",
+          "bytes": 8747,
+          "coverage": "absent",
+          "path": "collab/R75-2026-12-09-round-open-close-checklist/report.md",
+          "private_class": "long",
+          "sha256": null,
+          "type": "md"
+        },
+        {
+          "absent": "deliberately-kept-out",
+          "bytes": 11946,
+          "coverage": "absent",
+          "path": "collab/R75-2026-12-09-round-open-close-checklist/request.md",
+          "private_class": "long",
+          "sha256": null,
+          "type": "md"
+        }
+      ],
+      "has_archive_row": true,
+      "has_build_row": true,
+      "id": "R75",
+      "judge": "consistent",
+      "ledger_terminal": "轮通过",
+      "rework_hits": 4,
+      "rework_p3": 1,
+      "rework_substantive": 2,
+      "status": "通过",
+      "suspend": null,
+      "timestamps": [
+        "2026-12-09",
+        "2026-12-09",
+        "2026-12-09",
+        "2026-12-09",
+        "2026-12-09",
+        "2026-12-09T23:24",
+        "2026-12-09",
+        "2026-12-09T23:50",
+        "2026-12-10",
+        "2026-12-09",
+        "2026-12-09",
+        "2026-12-09",
+        "2026-12-09T23:56",
+        "2026-12-10T00:17",
+        "2026-12-10T00:30"
+      ],
+      "topic": "round-open-close-checklist"
     }
   ],
   "schema": "rounds-manifest/2",
