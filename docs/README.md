@@ -28,6 +28,7 @@
 [逆向工程与能力挖掘评估](investigations/reverse-engineering-assessment.md)、
 [FH2M 能力普查记录](investigations/capability-survey.md)、[release 审阅记录](archive/release-review-2026-08-20.md)、
 [DDK V119 对照表](investigations/ddk-v119-mapping.md)、[源码树迁移](design/source-tree-migration.md)、
+[候选改进 backlog](project/backlog.md)、
 [Phase 4 实机验证](archive/phase4-device-validation.md) 与 [Phase 5 退役设计](design/phase5-retirement-design.md)。
 
 调查与评估另见 [WebKit DMA-BUF](investigations/webkit-dmabuf-investigation.md)、
