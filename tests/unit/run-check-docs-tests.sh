@@ -17,6 +17,7 @@ cd "$fixture"
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE INNOGPU_ROOT
 git init -q
 git add -f --all
+git -c user.email=t@t -c user.name=t commit -qm fixture
 
 checks=0
 check() {

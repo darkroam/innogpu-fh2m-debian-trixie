@@ -78,6 +78,16 @@ if ! python3 tools/internal/audit-rounds.py verify-commit HEAD; then
     fail "round manifest at HEAD failed the evidence-chain gate"
 fi
 
+# 有 collab/：全量轮次判定，rc≠0 即失败（consistent/not-yet=0；inconsistent/nonconforming/unknown/工具故障均拦截，数据缺失不装绿）。
+if [[ -d collab ]]; then
+    if ! python3 tools/internal/audit-rounds.py check --all; then
+        fail "round audit check --all failed"
+    fi
+else
+    # 无 collab/（CI/克隆）：check --all 跑不了，显式记录，不假装通过、不判失败。
+    printf '%s\n' 'check_all=not-applicable reason=no-collab'
+fi
+
 for removed_copy in \
     tools/xdisplay.sh \
     tools/displayselect \

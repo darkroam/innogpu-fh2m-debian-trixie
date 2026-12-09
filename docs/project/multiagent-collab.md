@@ -51,7 +51,7 @@
    |---|---|---|---|---|---|
    ```
 
-   append-only。动作词表：领取/交接/交付/裁定/返工/闭合/挂起/轮通过/轮闭合/轮挂起。谁动手谁记一行。
+   append-only。动作词表：领取/交接/交付/裁定/返工/闭合/挂起/轮通过/轮闭合/轮挂起。谁动手谁记一行。动作词表与谓词的单一事实源是 `docs/project/round-lifecycle.md`，§二 只给可复制清单；词表扩展须两处同批改。
 
    ```bash
    printf '%s\n' '| 时间（时区） | 角色 | 动作 | 涉及文件 | 结果（含交接对象与范围） | 指针 |' '|---|---|---|---|---|---|' > collab/R{编号}-{YYYY-MM-DD}-{主题}/report.md
@@ -60,6 +60,12 @@
    漏了：`validate-collab.py` rc=1，报缺少 `report.md`。待开发时 `check` 还不读台账行，所以这一步的红先出在校验器。
 
    ④ 在 `collab/INDEX.md` 表尾追加一行，状态 `待开发`。四列是 `轮次 | 日期 | 主题 | 状态`。
+
+   表尾若无换行先补一个换行再追加，防止粘连。
+
+   ```bash
+   printf '| R{编号} | {YYYY-MM-DD} | {主题} | 待开发 |\n' >> collab/INDEX.md
+   ```
 
    ```markdown
    | R{编号} | {YYYY-MM-DD} | {主题} | 待开发 |
@@ -245,14 +251,14 @@
 - [ ] `python3 tools/internal/audit-licenses.py` → `license_audit_overall=PASS` 且
   `license_release_gate=BLOCKED` 保持（发布决策 1C）。
 - [ ] `bash tools/check-docs.sh` → `RESULT: PASS_DOCS`。
-- [ ] 第五门禁：`python3 tools/internal/audit-rounds.py verify-commit HEAD`。有 `collab/` 时重哈希；无 `collab/` 时只校验清单结构，输出必须含「证据本体不在本地、内容不可核对」，不得当成内容已核。
+- [ ] 第五门禁分两段。`python3 tools/internal/audit-rounds.py verify-commit HEAD`：有 `collab/` 时重哈希；无 `collab/` 时只校验清单结构，输出必须含「证据本体不在本地、内容不可核对」，不得当成内容已核。`python3 tools/internal/audit-rounds.py check --all`：有 `collab/` 时执行，rc≠0 即失败；无 `collab/` 时输出 `check_all=not-applicable reason=no-collab`，不假装通过，不判失败。
 - [ ] `git diff --cached --check` 干净；隐私扫描无真实用户名/hostname/凭据/token/私钥/本机
   绝对路径泄漏；涉及 shell 时 `bash -n` 与 ShellCheck（error+warning）清零。
 - [ ] 新增 tracked 文件已同步 allowlist（`--write-allowlists`）与文档登记；无未登记脚本/工具。
 
 ## 七、git 纪律（本仓库与参考项目不同）
 
-- 第五门禁在提交前执行：`python3 tools/internal/audit-rounds.py verify-commit HEAD`。CI 没有 `collab/`，只校验清单结构，不得把绿色结果读成内容已核。禁止 `git add -A`，禁止把 `collab/` 送进提交。
+- 第五门禁在提交前执行，两段都跑。`python3 tools/internal/audit-rounds.py verify-commit HEAD`：有 `collab/` 时重哈希；无 `collab/` 时只校验清单结构，输出必须含「证据本体不在本地、内容不可核对」，不得当成内容已核。`python3 tools/internal/audit-rounds.py check --all`：有 `collab/` 时执行，rc≠0 即失败；无 `collab/` 时输出 `check_all=not-applicable reason=no-collab`，不假装通过，不判失败。禁止 `git add -A`，禁止把 `collab/` 送进提交。
 - 本仓库默认**停在提交前**：dsh 与 codex 的产出均**不得自行 commit**。
 - commit / push 以作者提交决定为前提（§九 提交决定）；dsh 作为最终评审，发现
   问题可要求作者修改后再提交；dsh 执行 git 操作前做机械门禁复核并记录；用户
@@ -341,6 +347,7 @@
 | 2026-10-02 | 用户补充提权要求：脚本从普通用户启动，特权动作由脚本自行调用 sudo 并提示密码；不要求用户预先 sudo -i，完整记录普通用户到 root 的执行链 |
 | 2026-10-20 | 收尾挂回原轮、不新开 R；未完成待办一律挂起，全部闭环后才允许 INDEX 改为通过。INDEX 状态增加挂起 |
 | 2026-12-09 | §二 建轮与闭合改成可复制清单：record 只在闭合时写；补「漏了会怎样」实测表 |
+| 2026-12-09 | 第五门禁加 `check --all`：有 `collab/` 时 rc≠0 即失败，无 `collab/` 时记 `check_all=not-applicable reason=no-collab` |
 
 ## 十一、双轨变更纪律（两条腿）
 

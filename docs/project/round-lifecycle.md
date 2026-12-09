@@ -191,7 +191,7 @@ INDEX 必须是 `通过`，并且没有归档记录。输出 `ROUND-EXEMPT`，rc
 
 哈希一致只说明该提交里的字节和清单声称一致。它不说明内容为真。信任根是提交者。
 
-`collab/` 不进 Git，也不能进 CI。CI 只跑上面的结构校验。本地 `check` 在有 `collab/` 时用同一套哈希不符输出，拦住工作区清单撒谎。提交前跑 `verify-commit HEAD`。
+`collab/` 不进 Git，也不能进 CI。CI 只跑上面的结构校验。本地 `check` 在有 `collab/` 时用同一套哈希不符输出，拦住工作区清单撒谎。提交前跑 `verify-commit HEAD`。提交前门禁另跑 `check --all`（有 `collab/` 时），见 [multiagent-collab.md](multiagent-collab.md) §六/§七。
 
 ## 阶段 5 留位
 

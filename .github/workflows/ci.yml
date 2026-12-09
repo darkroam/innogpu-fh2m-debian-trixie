@@ -17,8 +17,9 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             python3 ripgrep perl dpkg-dev dkms zstd
 
-      # Fifth gate runs inside check-docs (audit-rounds verify-commit HEAD).
-      # This checkout has no collab/. CI checks manifest structure only.
+      # Fifth gate runs inside check-docs.
+      # verify-commit HEAD checks manifest structure only: this checkout has no collab/.
+      # check --all prints check_all=not-applicable reason=no-collab. That is not a pass and not a failure.
       # A green step does not mean the evidence content was verified.
       - name: Repository documentation and boundary checks
         run: bash tools/check-docs.sh
