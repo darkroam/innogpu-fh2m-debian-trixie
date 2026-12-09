@@ -21,14 +21,60 @@
    身份），接任者核对后领取；身份与范围不明时不争抢、不超时接管；会话重置后先
    核对交接与实际文件，冲突保全双方版本交用户/dsh 指定恢复，无「最后写入者胜出」。
 1. 用户向 dsh 提出要求，并声明 qoder 状态（"qoder在"/"qoder不在"，未声明默认跳过，
-   见 §九）→ dsh 创建轮次 `collab/R{编号}-{YYYY-MM-DD}-{主题}/`，写入：
-   - `request.md`：用户要求原文 + 完整提示词（凭据/密钥禁入），含 qoder 状态与参与
-     方名单（多审核者登记 qoder-<id>）；
-   - `report.md`：**流水台账模板**（append-only 共享写点；六字段：时间（含时区）|
-     角色（含 id）| 动作 | 涉及文件 | 结果（含交接对象与范围）| 指针（文件@sha12
-     或 文件#L行号）；动作词表：领取/交接/交付/裁定/返工/闭合/挂起；谁动手谁记一行，
-     仅当轮写者可追加）；
-   - 在 `collab/INDEX.md` 登记该轮（状态 `待开发`；INDEX 更新者 = 当轮写者）。
+   见 §九）→ dsh 建轮。占位符：`R{编号}`、`{YYYY-MM-DD}`、`{主题}`。
+   目录名是 `collab/R{编号}-{YYYY-MM-DD}-{主题}/`。建轮不写
+   `docs/project/round-records.tsv`，也不跑 `rounds-manifest.py gen`。理由两条：
+   (i) record 只有 `round_id`、`archive_commit` 两列，建轮时归档提交还不存在，写占位符就是制造不存在的提交引用，谓词「记录里的提交对象存在」直接不成立；
+   (ii) 未闭合轮的该有源不含归档源：待开发要 INDEX 行和 `request.md`，开发中要 INDEX 行和台账 `领取` 或 `交付` 行，待审查要 INDEX 行和台账 `交付` 行，挂起要 INDEX 行和三字段。不写 record 不会把未闭合轮判红。
+   record 在闭合时写。
+
+   建轮产出，按顺序复制：
+
+   ```bash
+   mkdir -p collab/R{编号}-{YYYY-MM-DD}-{主题}
+   ```
+
+   ① 目录。漏了：`validate-collab.py` 报孤立 INDEX 行，rc=1。
+
+   ② 写 `request.md`：用户要求原文 + 自包含提示词（凭据/密钥禁入）+ qoder 状态与参与方名单。
+
+   ```bash
+   printf '%s\n' '# R{编号} {主题}' '' '用户要求原文。' '' '提示词。' > collab/R{编号}-{YYYY-MM-DD}-{主题}/request.md
+   ```
+
+   源是 `request`。漏了：`validate-collab.py` rc=1，报缺少 `request.md`；`check` 报 `ROUND-UNKNOWN source=request`，rc=2。
+
+   ③ 写 `report.md` 台账模板。六字段表头固定为：
+
+   ```markdown
+   | 时间（时区） | 角色 | 动作 | 涉及文件 | 结果（含交接对象与范围） | 指针 |
+   |---|---|---|---|---|---|
+   ```
+
+   append-only。动作词表：领取/交接/交付/裁定/返工/闭合/挂起/轮通过/轮闭合/轮挂起。谁动手谁记一行。
+
+   ```bash
+   printf '%s\n' '| 时间（时区） | 角色 | 动作 | 涉及文件 | 结果（含交接对象与范围） | 指针 |' '|---|---|---|---|---|---|' > collab/R{编号}-{YYYY-MM-DD}-{主题}/report.md
+   ```
+
+   漏了：`validate-collab.py` rc=1，报缺少 `report.md`。待开发时 `check` 还不读台账行，所以这一步的红先出在校验器。
+
+   ④ 在 `collab/INDEX.md` 表尾追加一行，状态 `待开发`。四列是 `轮次 | 日期 | 主题 | 状态`。
+
+   ```markdown
+   | R{编号} | {YYYY-MM-DD} | {主题} | 待开发 |
+   ```
+
+   源是 `index`。漏了：`validate-collab.py` rc=1，报目录未登记；`check` 报 `ROUND-UNKNOWN source=index`，rc=2。
+
+   ⑤ 验证。两条都必须过：
+
+   ```bash
+   python3 tools/internal/validate-collab.py
+   python3 tools/internal/audit-rounds.py check R{编号}
+   ```
+
+   期望：校验器 rc=0；`ROUND-NOT-YET R{编号} source=request`，rc=0。
 2. qoder 参与时：dsh 把细化方案交 qoder 提建议与优化（写入 qoder-notes.md 或
    qoder-notes-<id>.md「方案建议」节），dsh 采纳或否决后定稿提示词。
 3. 用户将提示词交给 codex 执行；批内可回滚的实现选择与修订按 §四 自主推进，影响决策或
@@ -38,7 +84,88 @@
 5. qoder 参与时：对 codex 产出做初审——对照验收标准逐项核验并独立复核关键声明，写入
    `qoder-notes*.md`「初审结论」节（问题分级 P1/P2/P3 + 证据）→ dsh 终审（机制层
    核对 + 实质层审查，见 §十三）写入 `dsh-rulings.md` → codex 返工或通过。
-6. 审查通过后按本仓库 git 纪律提交（见 §七），提交说明由用户/监督定稿。
+6. 审查通过后闭合。record 的 `archive_commit` 是提交 A 的完整 sha，而 sha 由 A 的内容决定，所以 record 不能和实质产物放进同一次提交。先提交并推送产物 A，再提交指向 A 的 record 和清单 B。
+
+   闭合产出，按顺序复制。占位符同上。`{A}` 是第 ③ 步推送后的完整 sha。
+
+   ① 台账追加 dsh 轮级终态行。动作只用 `轮通过` 或 `轮闭合`。阶段级「终审」「收档」不闭合一轮。
+
+   ```markdown
+   | {YYYY-MM-DD} +08:00 | dsh | 轮通过 | report.md | 轮通过 | collab/R{编号}-{YYYY-MM-DD}-{主题}/report.md |
+   ```
+
+   源是 `ledger-terminal` 和 `dsh-close`。角色不是 dsh，后面会红在 `dsh-close`。
+
+   ② INDEX 该行状态改为 `通过`。源是 `index`。
+
+   ③ 本轮全部实质产物提交并推送。这是归档锚点 A，还不是闭合完成。显式路径，禁 `git add -A`。git 操作由 dsh 按 §七 执行。
+
+   ```bash
+   git add -- path/to/changed-file
+   git commit -m "R{编号} 收档"
+   git push
+   git rev-parse HEAD
+   ```
+
+   把打印出的完整 sha 记为 `{A}`。
+
+   ④ 追加 record。源是 `archive-commit`。列是 `round_id`、`archive_commit`，制表符分隔，sha 写全。
+
+   ```bash
+   printf 'R{编号}\t{A}\n' >> docs/project/round-records.tsv
+   ```
+
+   ⑤ 生成清单。源是 `evidence`。清单只记该轮 collab 文件的结构摘要，不抄正文。
+
+   ```bash
+   python3 tools/internal/rounds-manifest.py gen
+   ```
+
+   ⑥ 提交 record 和清单。这是收尾提交 B。显式路径，禁 `git add -A`。由 dsh 按 §七 执行并推送。
+
+   ```bash
+   git add -- docs/project/round-records.tsv docs/project/rounds/rounds-manifest.json
+   git diff --cached --check
+   git commit -m "R{编号} 收尾：record 指向归档锚点"
+   git push
+   ```
+
+   ⑦ 闭合判定：
+
+   ```bash
+   python3 tools/internal/audit-rounds.py check R{编号}
+   ```
+
+   期望：`ROUND-CONSISTENT R{编号} source=archive-commit`，rc=0。
+
+   ⑧ 证据链：
+
+   ```bash
+   python3 tools/internal/audit-rounds.py verify-commit HEAD
+   ```
+
+   期望 rc=0。`hashed=0` 不是内容已核。
+
+### 漏了会怎样
+
+下表是 2026-12-09 对当前审计器的隔离实测，不是记忆。补完后重跑同一条命令，输出必须和「补法」那列一致。
+
+| 漏了什么 | 实测 | 补法 |
+|---|---|---|
+| INDEX 没有该轮行 | `validate-collab.py` rc=1，`未登记在 collab/INDEX.md`；`check` 为 `ROUND-UNKNOWN source=index`，rc=2 | 追加四列 INDEX 行，再跑两条命令 |
+| 没有 `request.md` | 校验器 rc=1，`缺少 request.md`；待开发时 `check` 为 `ROUND-UNKNOWN source=request`，rc=2 | 补文件。待开发期望回到 `ROUND-NOT-YET source=request`，rc=0 |
+| 没有 `report.md` | 校验器 rc=1，`缺少 report.md`。待开发的 `check` 仍可 `NOT-YET`，因为该状态不读台账 | 补六字段模板。校验器必须 rc=0 |
+| 开发中没有 `领取` 或 `交付` 行 | `ROUND-UNKNOWN source=ledger-row`，rc=2 | 补一行 `领取` 或 `交付`。期望 `ROUND-NOT-YET source=ledger-row`，rc=0 |
+| 待审查没有 `交付` 行 | `ROUND-UNKNOWN source=ledger-row`，rc=2 | 补 `交付` 行。期望同上 |
+| INDEX 已是 `通过`，台账只有表头 | `ROUND-UNKNOWN source=ledger-terminal`，rc=2 | 补 dsh 的 `轮通过` 或 `轮闭合` 行 |
+| INDEX 已是 `通过`，台账有行但没有轮级通过词 | `ROUND-INCONSISTENT source=ledger-terminal`，rc=1 | 同上。不要用阶段级「终审」「收档」充数 |
+| 有轮级通过词，但缺 record | `ROUND-NONCONFORMING reason=pre-evidence-institution ruling=待裁定 source=evidence`，rc=1。角色不是 dsh 时也先报这条，因为 record 检查在前 | 追加 record 行，再 `gen`，再收尾提交 B |
+| record 的 sha 不存在 | `ROUND-UNKNOWN source=archive-commit`，rc=2 | 改成 `git rev-parse A` 的完整 sha |
+| record 的提交存在，但从当前分支走不到 | `ROUND-INCONSISTENT source=archive-commit`，rc=1 | 改指向当前分支能走到的归档锚点 A |
+| 闭合后没重新 `gen`，清单没有该轮条目 | `ROUND-UNKNOWN reason=no-evidence-items source=evidence`，rc=2 | `python3 tools/internal/rounds-manifest.py gen`，再把清单放进提交 B |
+| 轮级通过词的角色不是 dsh，且 record 与清单已在 | `ROUND-INCONSISTENT source=dsh-close`，rc=1 | 补一行角色为 dsh 的 `轮通过` 或 `轮闭合` |
+
+建轮验收只看到 `ROUND-NOT-YET source=request`、rc=0。闭合验收只看到 `ROUND-CONSISTENT`、rc=0，外加 `verify-commit HEAD` rc=0。
 
 > 生效点：本结构自 2026-09-21 起对新轮生效；历史轮不追溯重构（原文与快照不变）。
 
@@ -213,6 +340,7 @@
 | 2026-10-02 | 用户补充基本要求：需要用户配合的脚本必须自包含保存完整输出、rc、时间戳、结果和 latest 指针；用户仅确认已执行，codex 自行读取、核验、归档和更新文档 |
 | 2026-10-02 | 用户补充提权要求：脚本从普通用户启动，特权动作由脚本自行调用 sudo 并提示密码；不要求用户预先 sudo -i，完整记录普通用户到 root 的执行链 |
 | 2026-10-20 | 收尾挂回原轮、不新开 R；未完成待办一律挂起，全部闭环后才允许 INDEX 改为通过。INDEX 状态增加挂起 |
+| 2026-12-09 | §二 建轮与闭合改成可复制清单：record 只在闭合时写；补「漏了会怎样」实测表 |
 
 ## 十一、双轨变更纪律（两条腿）
 

@@ -4,6 +4,9 @@
 历史 INDEX 行不改写。协作流程仍以 [multiagent-collab.md](multiagent-collab.md) 为准，本文不复制流程。
 
 不回填旧轮记录。记录文件是 `docs/project/round-records.tsv`，列是 `round_id`、`archive_commit`。
+record 在闭合时写，不在建轮时写。写的时候归档锚点提交必须已经存在。
+建轮时写占位符会造出一个不存在的提交引用，谓词「记录里的提交对象存在」直接不成立。
+未闭合轮的该有源也不含归档源，所以建轮不写 record 不会误判红。什么时候跑哪条命令，以 [multiagent-collab.md](multiagent-collab.md) §二 为准。
 裁定表是 `docs/project/round-lifecycle-rulings.tsv`。两份都只收元数据，不收私有正文。
 
 ## 状态词表
