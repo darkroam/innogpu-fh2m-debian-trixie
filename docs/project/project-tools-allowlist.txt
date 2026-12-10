@@ -236,6 +236,7 @@ docs/planning/r5-suspend-stage-d-design.md
 docs/planning/release-review-2026-08-20.md
 docs/project/architecture.md
 docs/project/audio-management.md
+docs/project/backlog.md
 docs/project/code-analysis.md
 docs/project/compositor-management.md
 docs/project/dependencies.md
