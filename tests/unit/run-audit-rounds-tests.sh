@@ -498,5 +498,41 @@ ok=0
 [[ $rc -eq 0 ]] && grep -Eq 'checked=[1-9][0-9]* skipped=0' "$dir.out" && ok=1
 mark "existence_ok_counted" "$ok"
 
+# 27. STATUS.md is not evidence: editing it cannot change check.
+dir="$WORK/status-card"
+mkdir -p "$dir/collab/R01-2026-12-10-card" "$dir/docs/project/rounds"
+printf '%s\n' '| 轮次 | 日期 | 主题 | 状态 |' '|---|---|---|---|' '| R01 | 2026-12-10 | card | 待开发 |' > "$dir/collab/INDEX.md"
+printf '%s\n' '# request' > "$dir/collab/R01-2026-12-10-card/request.md"
+printf '%s\n' '| 时间 | 角色 | 动作 | 涉及文件 | 结果 | 指针 |' '|---|---|---|---|---|---|' > "$dir/collab/R01-2026-12-10-card/report.md"
+printf '%s\n' '状态=待开发' '依据=report.md#L1' > "$dir/collab/R01-2026-12-10-card/STATUS.md"
+python3 "$ROOT/tools/internal/rounds-manifest.py" gen --root "$dir" >/dev/null
+python3 "$TOOL" check R01 --root "$dir" >"$dir.before" 2>"$dir.before.err"
+rc1=$?
+printf '%s\n' '状态=改过任意内容' '下一步=别的' '依据=report.md#L1' > "$dir/collab/R01-2026-12-10-card/STATUS.md"
+python3 "$TOOL" check R01 --root "$dir" >"$dir.after" 2>"$dir.after.err"
+rc2=$?
+ok=0
+cmp -s "$dir.before" "$dir.after" \
+    && cmp -s "$dir.before.err" "$dir.after.err" \
+    && [[ $rc1 -eq 0 && $rc2 -eq 0 ]] \
+    && grep -Fq 'ROUND-NOT-YET R01 source=request' "$dir.before" \
+    && ! grep -Fq 'STATUS.md' "$dir/docs/project/rounds/rounds-manifest.json" \
+    && grep -Fq 'request.md' "$dir/docs/project/rounds/rounds-manifest.json" \
+    && ok=1
+mark "status_edit_check_unchanged" "$ok"
+
+# 28. a missing basis line warns and check stays rc=0.
+printf '%s\n' '依据=report.md#L99' > "$dir/collab/R01-2026-12-10-card/STATUS.md"
+python3 "$ROOT/tools/internal/validate-collab.py" --root "$dir" >"$dir.val" 2>"$dir.val.err"
+val_rc=$?
+python3 "$TOOL" check R01 --root "$dir" >"$dir.bad" 2>"$dir.bad.err"
+bad_rc=$?
+ok=0
+[[ $val_rc -eq 0 && $bad_rc -eq 0 ]] \
+    && grep -Fq 'WARN: R01 STATUS.md 依据行不存在：report.md#99' "$dir.val.err" \
+    && cmp -s "$dir.before" "$dir.bad" \
+    && ok=1
+mark "status_missing_basis_warns_check_stays" "$ok"
+
 echo "tests_total=$((passed + failed)) tests_passed=$passed tests_failed=$failed"
 [[ $failed -eq 0 ]]

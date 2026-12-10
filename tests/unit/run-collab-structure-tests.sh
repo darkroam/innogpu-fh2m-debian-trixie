@@ -227,6 +227,41 @@ else
     failed=$((failed + 1))
 fi
 
+# t27: a valid STATUS.md basis line is silent. It is not a third source of truth.
+root="$WORK/t27"
+seed "$root"
+printf '%s\n' '状态=待开发' '依据=report.md#L1' > "$root/collab/R01-2026-08-31-topic-a/STATUS.md"
+expect "status_basis_exists" "$root" 0
+
+# t28: the prompt form without L is the same check.
+root="$WORK/t28"
+seed "$root"
+printf '%s\n' '依据=report.md#1' > "$root/collab/R01-2026-08-31-topic-a/STATUS.md"
+expect "status_basis_bare_number" "$root" 0
+
+# t29: a missing line warns and does not fail.
+root="$WORK/t29"
+seed "$root"
+printf '%s\n' '依据=report.md#L99' > "$root/collab/R01-2026-08-31-topic-a/STATUS.md"
+expect "status_basis_missing_line" "$root" 0 "WARN: R01 STATUS.md 依据行不存在：report.md#99"
+
+# t30: no STATUS.md stays silent. Old rounds are not backfilled.
+root="$WORK/t30"
+seed "$root"
+expect "status_absent_no_warn" "$root" 0
+
+# t31: a line that is not 字段=值 warns, and rc stays 0.
+root="$WORK/t31"
+seed "$root"
+printf '%s\n' '不是字段' > "$root/collab/R01-2026-08-31-topic-a/STATUS.md"
+expect "status_unparsed_line" "$root" 0 "WARN: R01 STATUS.md 第 1 行不是字段=值"
+
+# t32: a card with no 依据 line warns what could not be parsed.
+root="$WORK/t32"
+seed "$root"
+printf '%s\n' '状态=待开发' > "$root/collab/R01-2026-08-31-topic-a/STATUS.md"
+expect "status_basis_line_absent" "$root" 0 "WARN: R01 STATUS.md 依据行缺失"
+
 tests_total=$((passed + failed))
 tests_skipped=0
 echo "tests_total=$tests_total tests_passed=$passed tests_failed=$failed tests_skipped=$tests_skipped"

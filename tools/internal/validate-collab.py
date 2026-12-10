@@ -126,6 +126,55 @@ def parse_index(index, rows):
     return errors
 
 
+STATUS_REF_RE = re.compile(r"^report\.md#L?(\d+)$")
+
+
+def status_warnings(directory, rid, warnings):
+    """STATUS.md is a human card, not evidence. A bad basis line warns only."""
+    status = directory / "STATUS.md"
+    if not status.exists() or status.is_symlink() or not status.is_file():
+        return
+    try:
+        text = status.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return
+    saw_basis = False
+    numbers = []
+    for line_no, raw in enumerate(text.splitlines(), 1):
+        line = raw.strip()
+        if not line:
+            continue
+        if "=" not in line:
+            warnings.append("WARN: %s STATUS.md 第 %d 行不是字段=值：%s" % (rid, line_no, line))
+            continue
+        field, value = (part.strip() for part in line.split("=", 1))
+        if not field:
+            warnings.append("WARN: %s STATUS.md 第 %d 行字段为空" % (rid, line_no))
+            continue
+        if field != "依据":
+            continue
+        saw_basis = True
+        match = STATUS_REF_RE.fullmatch(value)
+        if not match:
+            warnings.append("WARN: %s STATUS.md 依据行无法解析：%s" % (rid, value))
+            continue
+        numbers.append(int(match.group(1)))
+    if not saw_basis:
+        warnings.append("WARN: %s STATUS.md 依据行缺失" % rid)
+        return
+    report = directory / "report.md"
+    total = 0
+    readable = report.is_file() and not report.is_symlink()
+    if readable:
+        try:
+            total = len(report.read_text(encoding="utf-8").splitlines())
+        except (OSError, UnicodeError):
+            readable = False
+    for number in numbers:
+        if not readable or number < 1 or number > total:
+            warnings.append("WARN: %s STATUS.md 依据行不存在：report.md#%d" % (rid, number))
+
+
 def scan_round(directory, rel, errors):
     has_request = False
     has_report = False
@@ -162,7 +211,7 @@ def scan_round(directory, rel, errors):
         errors.append("collab/ 轮次缺少 report.md: %s" % rel)
 
 
-def scan_root(collab, round_dirs, errors):
+def scan_root(collab, round_dirs, errors, warnings):
     try:
         entries = sorted(collab.iterdir(), key=lambda entry: entry.name)
     except OSError:
@@ -192,6 +241,7 @@ def scan_root(collab, round_dirs, errors):
             continue
         round_dirs[rid] = (rel, rdate, match.group(3))
         scan_round(entry, rel, errors)
+        status_warnings(entry, rid, warnings)
 
 
 def main(argv):
@@ -218,7 +268,10 @@ def main(argv):
         else:
             errors.append("collab/INDEX.md 不存在或不是普通文件")
         round_dirs = {}
-        scan_root(collab, round_dirs, errors)
+        warnings = []
+        scan_root(collab, round_dirs, errors, warnings)
+        for message in warnings:
+            print(message, file=sys.stderr)
         row_ids = set(rows)
         dir_ids = set(round_dirs)
         for rid in sorted(row_ids - dir_ids):

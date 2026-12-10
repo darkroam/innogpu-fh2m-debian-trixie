@@ -174,6 +174,9 @@ def round_record(root, collab, directory):
     terminal, dsh_close = close_facts(rows)
     files = []
     for path in sorted(item for item in directory.iterdir() if item.is_file()):
+        # STATUS.md 不是证据、不参与判定、check 不读它。
+        if path.name == "STATUS.md":
+            continue
         entry = structural(root, path)
         entry.update(coverage_entry(path, private=True))
         if path.stat().st_size <= SHORT_PRIVATE:
