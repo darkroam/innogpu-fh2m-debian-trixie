@@ -8624,6 +8624,94 @@
         "2026-12-10T00:30"
       ],
       "topic": "round-open-close-checklist"
+    },
+    {
+      "archive_time": null,
+      "build_time": "2026-12-11 +08:00",
+      "closed": true,
+      "date": "2026-12-10",
+      "dsh_close": false,
+      "files": [
+        {
+          "absent": "deliberately-kept-out",
+          "bytes": 8295,
+          "coverage": "absent",
+          "path": "collab/R76-2026-12-10-task-card-file-handoff/codex-report.md",
+          "private_class": "long",
+          "sha256": null,
+          "type": "md"
+        },
+        {
+          "absent": "deliberately-kept-out",
+          "bytes": 3581,
+          "coverage": "absent",
+          "path": "collab/R76-2026-12-10-task-card-file-handoff/dsh-rulings.md",
+          "private_class": "short",
+          "sha256": null,
+          "type": "md"
+        },
+        {
+          "absent": "deliberately-kept-out",
+          "bytes": 2636,
+          "coverage": "absent",
+          "path": "collab/R76-2026-12-10-task-card-file-handoff/qoder-notes-s1.md",
+          "private_class": "short",
+          "sha256": null,
+          "type": "md"
+        },
+        {
+          "absent": "deliberately-kept-out",
+          "bytes": 2962,
+          "coverage": "absent",
+          "path": "collab/R76-2026-12-10-task-card-file-handoff/qoder-notes-s2.md",
+          "private_class": "short",
+          "sha256": null,
+          "type": "md"
+        },
+        {
+          "absent": "deliberately-kept-out",
+          "bytes": 6628,
+          "coverage": "absent",
+          "path": "collab/R76-2026-12-10-task-card-file-handoff/report.md",
+          "private_class": "long",
+          "sha256": null,
+          "type": "md"
+        },
+        {
+          "absent": "deliberately-kept-out",
+          "bytes": 10565,
+          "coverage": "absent",
+          "path": "collab/R76-2026-12-10-task-card-file-handoff/request.md",
+          "private_class": "long",
+          "sha256": null,
+          "type": "md"
+        }
+      ],
+      "has_archive_row": false,
+      "has_build_row": true,
+      "id": "R76",
+      "judge": "consistent",
+      "ledger_terminal": "交付",
+      "rework_hits": 0,
+      "rework_p3": 1,
+      "rework_substantive": 0,
+      "status": "通过",
+      "suspend": null,
+      "timestamps": [
+        "2026-12-11",
+        "2026-12-11",
+        "2026-12-11",
+        "2026-12-11",
+        "2026-12-10",
+        "2026-12-10",
+        "2026-12-10T23:19",
+        "2026-12-10T23:22",
+        "2026-12-10T23:43",
+        "2026-12-11T00:07",
+        "2026-12-11T00:14",
+        "2026-12-11T00:23"
+      ],
+      "topic": "task-card-file-handoff"
     }
   ],
   "schema": "rounds-manifest/2",
