@@ -1,5 +1,7 @@
 # 新代理入门
 
+接到一轮，包括只听到「你是 codex，在 R##」，把那个编号代进去，第一件事读 `collab/R##-*/STATUS.md`。说出下一步、责任人、依据行号，再读依据指向的台账行。不要等别人提醒看哪个文件。聊天里的简报不构成交接依据。任务卡不是判定依据。
+
 先读这两份，再动手：
 
 - [round-lifecycle.md](round-lifecycle.md)：什么算完成、挂起、unknown。豁免不是 consistent。
