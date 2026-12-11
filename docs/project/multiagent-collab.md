@@ -75,7 +75,7 @@
 
    源是 `index`。漏了：`validate-collab.py` rc=1，报目录未登记；`check` 报 `ROUND-UNKNOWN source=index`，rc=2。
 
-   ⑥ 在 ⑤ 之前写 `STATUS.md`。固定五行，行格式 `字段=值`。只对新轮生效，不回填 R01–R75。它是给人看的任务卡，不是证据，`check` 不读它。漏了不会把 `check` 打红。
+   ⑤ 写 `STATUS.md`。固定五行，行格式 `字段=值`。只对新轮生效，不回填 R01–R75。它是给人看的任务卡，不是证据，`check` 不读它。漏了不会把 `check` 打红。
 
    先把建轮流水追加进 `report.md`。写完用 `grep -n` 或 `cat -n` 核对那一行的真实行号，再把 `{行号}` 换成这个数字。依据必须是 `report.md#L<行号>`。不许写「见上文」。
 
@@ -86,7 +86,7 @@
 
    初始值就是这五行：状态=待开发，下一步=等 codex 领取，责任人=codex，阻塞=无，依据=上面核对过的行号。每次交接、每次状态变化，由当前写者更新，和写台账的是同一人。
 
-   ⑤ 验证。两条都必须过：
+   ⑥ 验证。两条都必须过：
 
    ```bash
    python3 tools/internal/validate-collab.py
